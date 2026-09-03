@@ -1,0 +1,33 @@
+"""Gamma-Gamma scintillation: parameters, sampling, exact block-gain CDF, bounds.
+
+A block sees M = N_T * N_R * J independent unit-mean branch gains X_i; the
+finite-key outcome depends on their average G = mean(X_i) (Lemma 1 in the paper).
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from functools import cached_property
+
+import numpy as np
+from scipy.optimize import brentq
+from scipy.special import gammaln, kv, roots_genlaguerre
+
+
+def rytov_variance(cn2: float, wavelength: float, distance: float) -> float:
+    """Spherical-wave Rytov variance beta_0^2 = 0.5 Cn2 k^(7/6) L^(11/6)."""
+    k = 2 * np.pi / wavelength
+    return 0.5 * cn2 * k ** (7 / 6) * distance ** (11 / 6)
+
+
+def gamma_gamma_params(beta02: float, aperture: float, wavelength: float, distance: float):
+    """Spherical-wave (alpha, beta) with aperture averaging (Andrews & Phillips).
+
+    A beam that diverges from a millimetre waist is a spherical wave at the receiver.
+    """
+    k = 2 * np.pi / wavelength
+    d2 = k * aperture**2 / (4 * distance)
+    s = beta02
+    ln_x = 0.49 * s / (1 + 0.18 * d2 + 0.56 * s ** (6 / 5)) ** (7 / 6)
+    ln_y = 0.51 * s * (1 + 0.69 * s ** (6 / 5)) ** (-5 / 6) / (1 + 0.90 * d2 + 0.62 * d2 * s ** (6 / 5))
+    return 1 / np.expm1(ln_x), 1 / np.expm1(ln_y)
