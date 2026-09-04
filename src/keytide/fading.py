@@ -31,3 +31,17 @@ def gamma_gamma_params(beta02: float, aperture: float, wavelength: float, distan
     ln_x = 0.49 * s / (1 + 0.18 * d2 + 0.56 * s ** (6 / 5)) ** (7 / 6)
     ln_y = 0.51 * s * (1 + 0.69 * s ** (6 / 5)) ** (-5 / 6) / (1 + 0.90 * d2 + 0.62 * d2 * s ** (6 / 5))
     return 1 / np.expm1(ln_x), 1 / np.expm1(ln_y)
+
+
+@dataclass(frozen=True)
+class GammaGamma:
+    """Unit-mean Gamma-Gamma law X = U V with U~Gamma(alpha), V~Gamma(beta)."""
+
+    alpha: float
+    beta: float
+    nodes: int = 48
+
+    @property
+    def b(self) -> float:
+        """Per-branch diversity exponent."""
+        return min(self.alpha, self.beta)
