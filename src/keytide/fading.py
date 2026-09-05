@@ -45,3 +45,13 @@ class GammaGamma:
     def b(self) -> float:
         """Per-branch diversity exponent."""
         return min(self.alpha, self.beta)
+
+    @property
+    def log_a(self) -> float:
+        """log of a in f(x) <= a x^(b-1), tight as x -> 0."""
+        nu = abs(self.alpha - self.beta)
+        return gammaln(nu) + self.b * np.log(self.alpha * self.beta) - gammaln(self.alpha) - gammaln(self.beta)
+
+    @property
+    def scintillation(self) -> float:
+        return 1 / self.alpha + 1 / self.beta + 1 / (self.alpha * self.beta)
