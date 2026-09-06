@@ -55,3 +55,12 @@ class GammaGamma:
     @property
     def scintillation(self) -> float:
         return 1 / self.alpha + 1 / self.beta + 1 / (self.alpha * self.beta)
+
+    def pdf(self, x):
+        a, b = self.alpha, self.beta
+        x = np.asarray(x, float)
+        lg = np.log(2) + (a + b) / 2 * np.log(a * b) - gammaln(a) - gammaln(b)
+        return np.exp(lg + ((a + b) / 2 - 1) * np.log(x)) * kv(a - b, 2 * np.sqrt(a * b * x))
+
+    def sample(self, rng: np.random.Generator, size):
+        return rng.gamma(self.alpha, 1 / self.alpha, size) * rng.gamma(self.beta, 1 / self.beta, size)
