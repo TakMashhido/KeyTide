@@ -64,3 +64,16 @@ class GammaGamma:
 
     def sample(self, rng: np.random.Generator, size):
         return rng.gamma(self.alpha, 1 / self.alpha, size) * rng.gamma(self.beta, 1 / self.beta, size)
+
+    @cached_property
+    def _quad(self):
+        # Integrate over the larger-shape factor; the smaller one is done in closed form.
+        big = max(self.alpha, self.beta)
+        x, w = roots_genlaguerre(self.nodes, big - 1)
+        return x / big, w / w.sum()
+
+    def mgf(self, s):
+        """E[exp(-s X)] for Re(s) >= 0 (vectorised, complex allowed)."""
+        u, w = self._quad
+        s = np.asarray(s)
+        return (w * (1 + s[..., None] * u / self.b) ** (-self.b)).sum(-1)
