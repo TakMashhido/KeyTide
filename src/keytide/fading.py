@@ -77,3 +77,22 @@ class GammaGamma:
         u, w = self._quad
         s = np.asarray(s)
         return (w * (1 + s[..., None] * u / self.b) ** (-self.b)).sum(-1)
+
+    def tilt(self, g: float) -> float:
+        """Saddle point s*(g) >= 0 of the Cramer rate for the lower tail."""
+        if g >= 1:
+            return 0.0
+        u, w = self._quad
+
+        def mean(ls):
+            t = 1 + np.exp(ls) * u / self.b
+            return (w * u * t ** (-self.b - 1)).sum() / (w * t ** (-self.b)).sum() - g
+
+        return float(np.exp(brentq(mean, -25, 25, xtol=1e-12)))
+
+    def rate(self, g: float) -> float:
+        """Cramer rate I(g) = sup_s {-s g - ln E e^{-sX}} (lower tail)."""
+        if g >= 1:
+            return 0.0
+        s = self.tilt(g)
+        return float(-s * g - np.log(self.mgf(np.array(s))))
