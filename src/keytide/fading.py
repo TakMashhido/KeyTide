@@ -96,3 +96,19 @@ class GammaGamma:
             return 0.0
         s = self.tilt(g)
         return float(-s * g - np.log(self.mgf(np.array(s))))
+
+    def cdf_mean(self, g: float, m: int, n: int = 1000) -> float:
+        """P(mean of m i.i.d. branches < g), by quadrature through the saddle point.
+
+        Integrating along Re(s)=s* keeps *relative* accuracy deep in the tail.
+        """
+        flip = g >= 1
+        c = self.tilt(min(g, 0.97)) if not flip else self.tilt(0.97)
+        x = m * g
+        scale = max(c, 1.0) / np.sqrt(m)
+        v = (np.arange(n) + 0.5) / n
+        t = scale * np.sinh(8.0 * v)  # dense near the saddle, reaches far out
+        dt = scale * 8.0 * np.cosh(8.0 * v) / n
+        s = c + 1j * t
+        val = np.exp(m * np.log(self.mgf(s)) + s * x) / s
+        return float(np.clip((val.real * dt).sum() / np.pi, 0.0, 1.0))
