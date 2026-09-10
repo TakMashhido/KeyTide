@@ -112,3 +112,21 @@ class GammaGamma:
         s = c + 1j * t
         val = np.exp(m * np.log(self.mgf(s)) + s * x) / s
         return float(np.clip((val.real * dt).sum() / np.pi, 0.0, 1.0))
+
+    def log_outage_bound(self, g: float, m: int) -> float:
+        """ln of the closed-form bound of Theorem 1 (valid for every g>0)."""
+        b = self.b
+        return m * (self.log_a + gammaln(b)) + b * m * np.log(m * g) - gammaln(b * m + 1)
+
+    def log_chernoff(self, g: float, m: int) -> float:
+        return -m * self.rate(g)
+
+    def log_bahadur_rao(self, g: float, m: int) -> float:
+        """Refined tail: Chernoff exponent plus the Bahadur-Rao prefactor (g<1)."""
+        s = self.tilt(g)
+        u, w = self._quad
+        t = 1 + s * u / self.b
+        w0 = w * t ** (-self.b)
+        m2 = (w * u**2 * (1 + 1 / self.b) * t ** (-self.b - 2)).sum() / w0.sum()
+        var = m2 - g**2
+        return -m * self.rate(g) - 0.5 * np.log(2 * np.pi * m * var) - np.log(s)
