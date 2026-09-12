@@ -39,3 +39,19 @@ class Link:
     eta: float  # mean end-to-end transmittance incl. detectors (sum over receive apertures)
     y0: float = 1e-6  # background + dark click probability per gate
     e_mis: float = 0.01
+
+
+def click_error(link: Link, mu, g):
+    """Per-gate click and error-click probability at intensity mu and block gain g."""
+    s = -np.expm1(-np.asarray(mu) * link.eta * g)
+    q = link.y0 + (1 - link.y0) * s
+    return q, 0.5 * link.y0 + link.e_mis * (1 - link.y0) * s
+
+
+def expected_counts(src: Source, link: Link, n_pulses, g=1.0):
+    """Expected (n_X, m_X, n_Z, m_Z), each with a trailing intensity axis of length 3."""
+    g = np.asarray(g, float)[..., None]
+    q, e = click_error(link, np.array(src.mu), g)
+    w = np.asarray(n_pulses, float)[..., None] * np.array(src.p)
+    x, z = src.qx**2, (1 - src.qx) ** 2
+    return w * x * q, w * x * e, w * z * q, w * z * e
