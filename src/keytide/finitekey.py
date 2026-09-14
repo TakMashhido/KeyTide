@@ -55,3 +55,42 @@ def expected_counts(src: Source, link: Link, n_pulses, g=1.0):
     w = np.asarray(n_pulses, float)[..., None] * np.array(src.p)
     x, z = src.qx**2, (1 - src.qx) ** 2
     return w * x * q, w * x * e, w * z * q, w * z * e
+
+
+def key_length(src: Source, sec: Security, nx, mx, nz, mz):
+    """Secret-key length (bits, >= 0) extractable from observed block counts."""
+    mu = np.array(src.mu)
+    p = np.array(src.p)
+    m1, m2, m3 = mu
+    w = np.exp(mu) / p
+    log_term = np.log(21 / sec.eps_sec)
+    tau0 = (p * np.exp(-mu)).sum()
+    tau1 = (p * np.exp(-mu) * mu).sum()
+
+    def pm(n):
+        d = np.sqrt(n.sum(-1, keepdims=True) / 2 * log_term)
+        return np.maximum(w * (n - d), 0), w * (n + d)
+
+    def singles(n):
+        lo, up = pm(n)
+        s0 = np.maximum(tau0 * (m2 * lo[..., 2] - m3 * up[..., 1]) / (m2 - m3), 0)
+        s1 = tau1 * m1 * (lo[..., 1] - up[..., 2] - (m2**2 - m3**2) / m1**2 * (up[..., 0] - s0 / tau0))
+        return s0, np.maximum(s1 / (m1 * (m2 - m3) - m2**2 + m3**2), 0)
+
+    nx, mx, nz, mz = (np.asarray(v, float) for v in (nx, mx, nz, mz))
+    sx0, sx1 = singles(nx)
+    _, sz1 = singles(nz)
+    lo, up = pm(mz)
+    vz1 = np.maximum(tau1 * (up[..., 1] - lo[..., 2]) / (m2 - m3), 0)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        r = np.where(sz1 > 0, vz1 / np.maximum(sz1, 1e-9), 0.5)
+        r = np.clip(r, 1e-12, 0.5)
+        c, d = np.maximum(sz1, 1e-9), np.maximum(sx1, 1e-9)
+        arg = (c + d) / (c * d * (1 - r) * r) * 21**2 / sec.eps_sec**2
+        gam = np.sqrt((c + d) * (1 - r) * r / (c * d * np.log(2)) * np.log2(arg))
+    phi = np.minimum(r + gam, 0.5)
+    n = nx.sum(-1)
+    e_obs = np.where(n > 0, mx.sum(-1) / np.maximum(n, 1), 0.5)
+    leak = sec.f_ec * n * h2(np.minimum(e_obs, 0.5))
+    ell = sx0 + sx1 * (1 - h2(phi)) - leak - 6 * np.log2(21 / sec.eps_sec) - np.log2(2 / sec.eps_cor)
+    return np.maximum(np.where((sx1 > 1) & (sz1 > 1), ell, 0), 0)
