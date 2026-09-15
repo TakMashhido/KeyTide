@@ -94,3 +94,23 @@ def key_length(src: Source, sec: Security, nx, mx, nz, mz):
     leak = sec.f_ec * n * h2(np.minimum(e_obs, 0.5))
     ell = sx0 + sx1 * (1 - h2(phi)) - leak - 6 * np.log2(21 / sec.eps_sec) - np.log2(2 / sec.eps_cor)
     return np.maximum(np.where((sx1 > 1) & (sz1 > 1), ell, 0), 0)
+
+
+def key_at_gain(src, sec, link, n_pulses, g=1.0):
+    return key_length(src, sec, *expected_counts(src, link, n_pulses, g))
+
+
+def gain_threshold(src, sec, link, n_pulses, ell_target) -> float:
+    """Smallest block gain at which expected counts yield ell_target bits."""
+    f = lambda lg: float(key_at_gain(src, sec, link, n_pulses, np.exp(lg))) - ell_target
+    if f(np.log(50)) < 0:
+        return np.inf
+    return float(np.exp(brentq(f, np.log(1e-4), np.log(50), xtol=1e-10)))
+
+
+def pulses_to_key(src, sec, link, ell_target, g=1.0) -> float:
+    """N*: pulses needed for ell_target bits at gain g (inf if unattainable)."""
+    f = lambda ln: float(key_at_gain(src, sec, link, np.exp(ln), g)) - ell_target
+    if f(np.log(1e13)) < 0:
+        return np.inf
+    return float(np.exp(brentq(f, np.log(1e3), np.log(1e13), xtol=1e-9)))
