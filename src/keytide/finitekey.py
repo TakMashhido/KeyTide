@@ -114,3 +114,20 @@ def pulses_to_key(src, sec, link, ell_target, g=1.0) -> float:
     if f(np.log(1e13)) < 0:
         return np.inf
     return float(np.exp(brentq(f, np.log(1e3), np.log(1e13), xtol=1e-9)))
+
+
+def _unpack(v):
+    s = lambda t: 1 / (1 + np.exp(-t))
+    m1 = 0.1 + 0.9 * s(v[0])
+    m2 = 2e-3 + (0.95 * m1 - 2e-3) * s(v[1])
+    p1 = 0.02 + 0.96 * s(v[2])
+    p2 = (0.98 - p1) * s(v[3]) + 0.01
+    return Source((m1, m2, 2e-4), (p1, p2, 1 - p1 - p2), 0.5 + 0.49 * s(v[4]))
+
+
+def _search(cost, starts):
+    best = min(
+        (minimize(cost, x0, method="Nelder-Mead", options=dict(maxiter=900, xatol=1e-4, fatol=1e-9)) for x0 in starts),
+        key=lambda r: r.fun,
+    )
+    return _unpack(best.x)
