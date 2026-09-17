@@ -131,3 +131,22 @@ def _search(cost, starts):
         key=lambda r: r.fun,
     )
     return _unpack(best.x)
+
+
+_STARTS = [np.array(s, float) for s in ([0, -1, 0.5, 0.5, 1.0], [0.5, -0.5, 1.5, 0.3, 2.0], [-0.5, -1.5, -0.5, 0.5, 0.5])]
+
+
+def cached_source(kind: str, sec: Security, link: Link, value: float) -> Source:
+    """Disk-cached optimiser result (kind: 'min_pulses' or 'max_rate')."""
+    key = json.dumps([kind, asdict(sec), {k: float(f"{v:.10g}") for k, v in asdict(link).items()}, float(value)])
+    root = Path(os.environ.get("KEYTIDE_CACHE", Path.home() / ".cache/keytide")) / "sources"
+    f = root / (hashlib.sha256(key.encode()).hexdigest()[:20] + ".json")
+    if f.exists():
+        mu, p, qx = json.loads(f.read_text())
+        return Source(tuple(mu), tuple(p), qx)
+    src = {"min_pulses": source_min_pulses, "max_rate": source_max_rate}[kind](sec, link, value)
+    root.mkdir(parents=True, exist_ok=True)
+    tmp = f.with_suffix(f".{os.getpid()}")
+    tmp.write_text(json.dumps([list(map(float, src.mu)), list(map(float, src.p)), float(src.qx)]))
+    tmp.replace(f)
+    return src
