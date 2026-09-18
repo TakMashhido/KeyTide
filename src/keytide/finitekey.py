@@ -150,3 +150,25 @@ def cached_source(kind: str, sec: Security, link: Link, value: float) -> Source:
     tmp.write_text(json.dumps([list(map(float, src.mu)), list(map(float, src.p)), float(src.qx)]))
     tmp.replace(f)
     return src
+
+
+def source_min_pulses(sec, link, ell_target) -> Source:
+    """Outage-optimal source: minimises N*, i.e. maximises the fading margin."""
+
+    def cost(v):
+        n = pulses_to_key(_unpack(v), sec, link, ell_target)
+        return np.log(n) if np.isfinite(n) else 60.0
+
+    return _search(cost, _STARTS)
+
+
+def source_max_rate(sec, link, n_pulses) -> Source:
+    """Conventional source: maximises key length at the mean gain."""
+
+    def cost(v):
+        src = _unpack(v)
+        k = float(key_at_gain(src, sec, link, n_pulses))
+        # infeasible points are ranked by how many pulses they would need
+        return -k / n_pulses if k > 0 else 1.0 + np.log(min(pulses_to_key(src, sec, link, 1.0), 1e13) / n_pulses)
+
+    return _search(cost, _STARTS)
