@@ -172,3 +172,30 @@ def source_max_rate(sec, link, n_pulses) -> Source:
         return -k / n_pulses if k > 0 else 1.0 + np.log(min(pulses_to_key(src, sec, link, 1.0), 1e13) / n_pulses)
 
     return _search(cost, _STARTS)
+
+
+def with_link(link: Link, **kw) -> Link:
+    return replace(link, **kw)
+
+
+def shot_noise_gain_std(src, sec, link, n_pulses, g_th) -> float:
+    """Std of the gain-equivalent counting noise at the threshold (delta method).
+
+    ell(counts) fluctuates at fixed gain; dividing its std by d ell/d g expresses the
+    fluctuation as a random shift of the threshold (Eq. (9) of the paper).
+    """
+    nx, mx, nz, mz = (np.array(v, float) for v in expected_counts(src, link, n_pulses, g_th))
+    cls = [nx - mx, mx, nz - mz, mz]  # independent Poisson classes
+    ell = lambda c: float(key_length(src, sec, c[0] + c[1], c[1], c[2] + c[3], c[3]))
+    var = 0.0
+    for i in range(4):
+        for k in range(3):
+            h = max(0.5 * np.sqrt(cls[i][k]), 0.5)
+            up, dn = [c.copy() for c in cls], [c.copy() for c in cls]
+            up[i][k] += h
+            dn[i][k] = max(dn[i][k] - h, 0)
+            slope = (ell(up) - ell(dn)) / (up[i][k] - dn[i][k])
+            var += slope**2 * cls[i][k]
+    dg = 0.01 * g_th
+    dell = float(key_at_gain(src, sec, link, n_pulses, g_th + dg) - key_at_gain(src, sec, link, n_pulses, g_th - dg))
+    return float(np.sqrt(var) / (dell / (2 * dg)))
