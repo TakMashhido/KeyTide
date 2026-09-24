@@ -35,3 +35,17 @@ def labelled_blocks(design, rng, blocks: int, n_max: int = 6):
     c1 = rng.binomial(s1, e1)
     obs = (nx.sum(-1), x_bad.sum(-1), nz.sum(-1), z_bad.sum(-1))
     return obs, nx[..., 0].sum(1), s1, c1
+
+
+def ideal_length(design, obs, s0, s1, c1):
+    """Key length if vacuum, single-photon and phase-error counts were known exactly."""
+    from .finitekey import h2
+
+    sec = design.sc.sec
+    n, m = obs[0].sum(-1), obs[1].sum(-1)
+    pen = 6 * np.log2(21 / sec.eps_sec) + np.log2(2 / sec.eps_cor)
+    return s0 + s1 * (1 - h2(np.minimum(c1 / np.maximum(s1, 1), 0.5))) - sec.f_ec * n * h2(m / n) - pen
+
+
+def bound_length(design, obs):
+    return key_length(design.source, design.sc.sec, *obs)
