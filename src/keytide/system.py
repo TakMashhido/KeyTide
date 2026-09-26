@@ -55,3 +55,41 @@ class Scenario:
         if aperture:  # single larger aperture: background grows with area
             return Link(self.eta_one(aperture), self.y0_aperture * (aperture / self.aperture) ** 2, self.e_mis)
         return Link(n_rx * self.eta_one(offset=self.offset(n_rx)), n_rx * self.y0_aperture, self.e_mis)
+
+
+SCHEMES = ("siso", "big", "prts", "split", "hop", "select")
+LADDER = tuple(int(512 * 2 ** (k / 4)) for k in range(24))  # variable-length output levels, bits
+
+
+@dataclass(frozen=True)
+class Design:
+    """One block design: J coherence slots, target length ell, N_T x N_R apertures."""
+
+    sc: Scenario
+    n_tx: int = 1
+    n_rx: int = 1
+    slots: int = 8
+    ell: int = 2048
+    scheme: str = "hop"
+    src: Source | None = None
+    cut: float = 0.0  # P-RTS slot-gain cut
+
+    @property
+    def pulses(self) -> float:
+        return self.sc.clock * self.sc.tau_c * self.slots
+
+    @cached_property
+    def big_aperture(self) -> float | None:
+        return self.sc.aperture * np.sqrt(self.n_rx) if self.scheme == "big" else None
+
+    @cached_property
+    def link(self) -> Link:
+        return self.sc.link(self.n_rx, self.big_aperture)
+
+    @cached_property
+    def gg(self) -> GammaGamma:
+        return self.sc.fading(self.big_aperture)
+
+    @cached_property
+    def source(self) -> Source:
+        return self.src or cached_source("min_pulses", self.sc.sec, self.link, self.ell)
