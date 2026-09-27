@@ -93,3 +93,11 @@ class Design:
     @cached_property
     def source(self) -> Source:
         return self.src or cached_source("min_pulses", self.sc.sec, self.link, self.ell)
+
+    @cached_property
+    def g_th(self) -> float:
+        return gain_threshold(self.source, self.sc.sec, self.link, self.pulses, self.ell)
+
+    @property
+    def branches(self) -> int:
+        return self.slots * (1 if self.scheme in ("siso", "big") else self.n_tx * self.n_rx)
