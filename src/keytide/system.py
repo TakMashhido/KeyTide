@@ -101,3 +101,30 @@ class Design:
     @property
     def branches(self) -> int:
         return self.slots * (1 if self.scheme in ("siso", "big") else self.n_tx * self.n_rx)
+
+    def outage(self) -> float:
+        """Exact P(G < g_th) for the hopping (or single-branch) schemes."""
+        return self.gg.cdf_mean(self.g_th, self.branches) if np.isfinite(self.g_th) else 1.0
+
+    @cached_property
+    def shot(self) -> float:
+        return shot_noise_gain_std(self.source, self.sc.sec, self.link, self.pulses, self.g_th)
+
+    def outage_shot(self, nodes: int = 24) -> float:
+        """P(G < g_th + sigma Z), Z standard normal: exact fading CDF smoothed by shot noise.
+
+        Gauss-Hermite nodes are centred on the dominant z, so steep tails stay accurate.
+        """
+        if not np.isfinite(self.g_th):
+            return 1.0
+        x, w = np.polynomial.hermite_e.hermegauss(nodes)
+        m, sg = self.branches, self.shot
+        z0 = 0.0
+        for _ in range(30):  # dominant point: z = d ln F / dz
+            z0 = 0.5 * z0 + 0.5 * m * self.gg.tilt(self.g_th + sg * z0) * sg
+        g = np.maximum(self.g_th + sg * (z0 + x), 1e-6)
+        f = np.array([self.gg.cdf_mean(gi, m) for gi in g])
+        return float(min((w * f * np.exp(-z0 * x - z0**2 / 2)).sum() / np.sqrt(2 * np.pi), 1.0))
+
+    def with_(self, **kw) -> Design:
+        return replace(self, **kw)
