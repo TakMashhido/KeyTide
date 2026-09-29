@@ -128,3 +128,26 @@ class Design:
 
     def with_(self, **kw) -> Design:
         return replace(self, **kw)
+
+    # ---- variable-length output ----------------------------------------------------
+    def ladder(self, levels=None) -> np.ndarray:
+        """P(output >= ell_k) when the counts choose the largest certified level ell_k.
+
+        The source stays fixed and eps_sec is split evenly over the levels, so the
+        variable-length protocol is eps_sec-secure by the union bound.
+        """
+        levels = LADDER if levels is None else levels
+        sec = replace(self.sc.sec, eps_sec=self.sc.sec.eps_sec / len(levels))
+        sc, src = replace(self.sc, sec=sec), self.source
+        ge = []
+        for ell in levels:
+            d = replace(self, sc=sc, ell=int(ell), src=src)
+            ge.append(1 - d.outage_shot() if np.isfinite(d.g_th) else 0.0)
+        return np.minimum.accumulate(np.clip(ge, 0, 1))
+
+    def ladder_mc(self, rng, blocks: int, levels=None) -> np.ndarray:
+        """Monte Carlo counterpart of ladder() (used for schemes without a closed form)."""
+        levels = np.asarray(LADDER if levels is None else levels)
+        sec = replace(self.sc.sec, eps_sec=self.sc.sec.eps_sec / len(levels))
+        ell = key_length(self.source, sec, *self.counts(rng, blocks))
+        return (ell[:, None] >= levels[None, :]).mean(0)
