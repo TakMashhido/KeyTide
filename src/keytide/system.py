@@ -151,3 +151,47 @@ class Design:
         sec = replace(self.sc.sec, eps_sec=self.sc.sec.eps_sec / len(levels))
         ell = key_length(self.source, sec, *self.counts(rng, blocks))
         return (ell[:, None] >= levels[None, :]).mean(0)
+
+    # ---- count-level Monte Carlo -------------------------------------------------
+    def slot_gains(self, rng, blocks: int) -> np.ndarray:
+        """Per-pulse gain samples [block, slot, hop position]; hopping keeps the N_T axis."""
+        nt, nr, j = self.n_tx, self.n_rx, self.slots
+        if self.scheme in ("siso", "prts", "big"):
+            return self.gg.sample(rng, (blocks, j, 1))
+        x = self.gg.sample(rng, (blocks, j, nt, nr))
+        if self.scheme == "hop":
+            return x.mean(-1)
+        if self.scheme == "select":  # best transmit aperture per slot from beacon CSI
+            return x.mean(-1).max(-1, keepdims=True)
+        if self.scheme == "split":  # one pulse over N_T mutually coherent beams
+            ph = np.exp(2j * np.pi * rng.random(x.shape))
+            return (np.abs((np.sqrt(x) * ph).sum(-2)) ** 2 / nt).mean(-1)[..., None]
+        raise ValueError(self.scheme)
+
+    def counts(self, rng, blocks: int):
+        """Observed (n_X, m_X, n_Z, m_Z) per block; Poisson statistics in every class."""
+        g = self.slot_gains(rng, blocks)
+        used = g[..., 0] >= self.cut if self.scheme == "prts" else None
+        s = -np.expm1(-np.array(self.source.mu) * self.link.eta * g[..., None])
+        if used is not None:
+            s = s * used[..., None, None]
+            frac = used.mean(1)[:, None]
+            s = s.mean((1, 2))
+        else:
+            frac, s = 1.0, s.mean((1, 2))
+        y0, e = self.link.y0, self.link.e_mis
+        right = 0.5 * y0 * frac + (1 - e) * (1 - y0) * s
+        wrong = 0.5 * y0 * frac + e * (1 - y0) * s
+        w = self.pulses * np.array(self.source.p)
+        x, z = self.source.qx**2, (1 - self.source.qx) ** 2
+        mx, mz = rng.poisson(w * x * wrong), rng.poisson(w * z * wrong)
+        return mx + rng.poisson(w * x * right), mx, mz + rng.poisson(w * z * right), mz
+
+    def simulate(self, rng, blocks: int, batch: int = 100_000) -> np.ndarray:
+        """Boolean outage per block: the observed finite-key bound misses the target."""
+        out = []
+        while blocks > 0:
+            n = min(blocks, batch)
+            out.append(key_length(self.source, self.sc.sec, *self.counts(rng, n)) < self.ell)
+            blocks -= n
+        return np.concatenate(out)
