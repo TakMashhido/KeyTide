@@ -195,3 +195,30 @@ class Design:
             out.append(key_length(self.source, self.sc.sec, *self.counts(rng, n)) < self.ell)
             blocks -= n
         return np.concatenate(out)
+
+
+@dataclass(frozen=True)
+class Ledger:
+    """Per-block key accounting in bits."""
+
+    demand: int  # application bits per block
+    pads_fail: int  # authentication bits spent by a block that fails
+    pads_pass: int  # authentication bits spent by a block that passes
+    cap: int  # volatile pool capacity
+
+    @property
+    def working(self) -> int:
+        """Balance that must be present when a block starts: its demand and its tags."""
+        return self.demand + self.pads_pass
+
+    @property
+    def usable(self) -> int:
+        return self.cap - self.working
+
+    def steps(self, ell: int) -> tuple[int, int]:
+        """(debit of a failed block, net gain of a passed block) in bits."""
+        return self.demand + self.pads_fail, ell - self.demand - self.pads_pass
+
+
+GATED = (0, 2 * 128)  # two closing tags, only after the count test
+PER_MESSAGE = (3 * 128, 6 * 128)  # one pad per message; failed blocks stop after message 3
