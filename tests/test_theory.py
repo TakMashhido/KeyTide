@@ -43,3 +43,22 @@ def test_diversity_order_is_the_tail_slope():
     for m in (1, 2, 4):
         slope = np.log(GG.cdf_mean(2e-3, m) / GG.cdf_mean(1e-3, m)) / np.log(2)
         assert slope == pytest.approx(GG.b * m, rel=0.03)
+
+
+def test_bahadur_rao_tightens_with_branches():
+    err = [abs(GG.log_bahadur_rao(0.4, m) - np.log(GG.cdf_mean(0.4, m))) for m in (4, 16, 64)]
+    assert err[0] > err[1] > err[2] and err[2] < 0.015  # about 1% at M = 64
+
+
+def test_key_length_monotone_in_gain_and_threshold_consistent():
+    k = [float(key_at_gain(SRC, SEC, LINK, 1e8, g)) for g in np.linspace(0.2, 3, 30)]
+    assert all(b >= a for a, b in zip(k, k[1:], strict=False))
+    g = gain_threshold(SRC, SEC, LINK, 2e8, 2048)
+    assert float(key_at_gain(SRC, SEC, LINK, 2e8, g)) == pytest.approx(2048, abs=0.1)
+    # signal-dominated scaling g_th = N*/N (Corollary 1)
+    assert g == pytest.approx(pulses_to_key(SRC, SEC, LINK, 2048) / 2e8, rel=0.05)  # dark counts do not scale with G
+
+
+def test_no_key_from_noise_only():
+    c = expected_counts(SRC, Link(1e-9, 1e-4, 0.01), 1e9)
+    assert float(key_length(SRC, SEC, *c)) == 0
