@@ -33,3 +33,8 @@ def lundberg_floor(p: float, kappa: float) -> float:
     """Closed-form lower bound ln(1/p) + ln(1-(2p)^(kappa-1)) (valid if (2p)^(kappa-1)<=1/2)."""
     d = (2 * p) ** (kappa - 1)
     return float(np.log(1 / p) + np.log1p(-d)) if d <= 0.5 else 0.0
+
+
+def mean_time_runs(p: float, r: int) -> float:
+    """Mean number of blocks until r consecutive outages (one-shot refill)."""
+    return float((1 - p**r) / ((1 - p) * p**r))
