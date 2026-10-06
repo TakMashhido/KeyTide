@@ -38,3 +38,45 @@ def lundberg_floor(p: float, kappa: float) -> float:
 def mean_time_runs(p: float, r: int) -> float:
     """Mean number of blocks until r consecutive outages (one-shot refill)."""
     return float((1 - p**r) / ((1 - p) * p**r))
+
+
+def _first_passage(p_out, trans, r: int, up: int, dn: int = 1):
+    """Mean time to starvation, for every (level, state).
+
+    p_out[s] is the outage probability in large-scale state s and trans the state
+    transition matrix. A pass adds `up` units (capped at r), an outage removes `dn`.
+    States are eliminated without subtractions (GTH), so rare starvation stays accurate.
+    """
+    p_out = np.atleast_1d(np.asarray(p_out, float))
+    q = np.atleast_2d(np.asarray(trans, float))
+    k = len(p_out)
+    n = k * r
+    a = np.zeros((n, n + k))  # last k columns: starvation, by next large-scale state
+    for s in range(k):
+        for lev in range(1, r + 1):
+            i = (lev - 1) * k + s
+            lo = n if lev <= dn else (lev - dn - 1) * k
+            a[i, lo : lo + k] += p_out[s] * q[s]
+            hi = (min(r, lev + up) - 1) * k
+            a[i, hi : hi + k] += (1 - p_out[s]) * q[s]
+    t = np.ones(n)
+    for i in range(n):  # exit mass is summed, never subtracted from one
+        cols = i + 1 + np.flatnonzero(a[i, i + 1 :])
+        out = a[i, cols].sum()
+        a[i, cols] /= out
+        t[i] /= out
+        rows = i + 1 + np.flatnonzero(a[i + 1 :, i])
+        a[np.ix_(rows, cols)] += np.outer(a[rows, i], a[i, cols])
+        t[rows] += a[rows, i] * t[i]
+    x = np.zeros(n)
+    for i in reversed(range(n)):
+        x[i] = t[i] + a[i, i + 1 : n] @ x[i + 1 :]
+    return x.reshape(r, k)
+
+
+def starvation_time(p_out, trans, r: int, up: int, start: int | None = None, dn: int = 1) -> float:
+    """Mean blocks to starvation from `start` (default full), stationary large-scale state."""
+    with np.errstate(all="ignore"):
+        x = _first_passage(p_out, trans, r, up, dn)
+    x = np.nan_to_num(x, nan=np.inf)  # beyond the floating-point range
+    return float(stationary(trans) @ x[(start or r) - 1])
