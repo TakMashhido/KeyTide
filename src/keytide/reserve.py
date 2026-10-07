@@ -80,3 +80,31 @@ def starvation_time(p_out, trans, r: int, up: int, start: int | None = None, dn:
         x = _first_passage(p_out, trans, r, up, dn)
     x = np.nan_to_num(x, nan=np.inf)  # beyond the floating-point range
     return float(stationary(trans) @ x[(start or r) - 1])
+
+
+@njit(cache=True)
+def _gth_stationary(a):
+    """Stationary law of a stochastic matrix by state reduction (no subtractions)."""
+    n = a.shape[0]
+    band = 0  # elimination creates no entries outside the bandwidth
+    for i in range(n):
+        for k in range(n):
+            if a[i, k] > 0:
+                band = max(band, abs(i - k))
+    for i in range(n - 1, 0, -1):
+        lo = max(0, i - band)
+        out = a[i, lo:i].sum()
+        if out <= 0:  # lower states are transient (no positive drift): caller falls back
+            return np.zeros(0)
+        for k in range(lo, i):
+            if a[k, i] > 0:
+                f = a[k, i] = a[k, i] / out
+                for m in range(lo, i):
+                    if a[i, m] > 0:
+                        a[k, m] += f * a[i, m]
+    x = np.zeros(n)
+    x[0] = 1.0
+    for i in range(1, n):
+        for k in range(max(0, i - band), i):
+            x[i] += x[k] * a[k, i]
+    return x / x.sum()
