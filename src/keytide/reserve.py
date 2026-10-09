@@ -108,3 +108,30 @@ def _gth_stationary(a):
         for k in range(max(0, i - band), i):
             x[i] += x[k] * a[k, i]
     return x / x.sum()
+
+
+def unlock_rate(p_out, trans, ledger, ell: int, puf_bits: int, unit: int = 32) -> float:
+    """Exact long-run PUF unlocks per block (on a lattice of `unit` bits, rounded pessimistically).
+
+    Within a block the pool pays the demand and the tags before any credit arrives; each
+    time it runs dry it is re-seeded with puf_bits and the block continues.
+    """
+    p_out = np.atleast_1d(np.asarray(p_out, float))
+    q = np.atleast_2d(np.asarray(trans, float))
+    k, n = len(p_out), ledger.cap // unit + 1
+    up, seed = ell // unit, puf_bits // unit
+    draw = [-(-(ledger.demand + a) // unit) for a in (ledger.pads_pass, ledger.pads_fail)]
+    a = np.zeros((n * k, n * k))
+    reward = np.zeros(n * k)
+    for deficit in range(n):
+        level = n - 1 - deficit
+        for ok, prob in ((True, 1 - p_out), (False, p_out)):
+            need = draw[0 if ok else 1]
+            u = max(-(-(need - level) // seed), 0)
+            new = min(n - 1, level + u * seed - need + (up if ok else 0))
+            for s in range(k):
+                i, c = deficit * k + s, (n - 1 - new) * k
+                a[i, c : c + k] += prob[s] * q[s]
+                reward[i] += prob[s] * u
+    pi = _gth_stationary(a.copy())
+    return float((pi if len(pi) else stationary(a)) @ reward)
