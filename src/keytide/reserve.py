@@ -135,3 +135,30 @@ def unlock_rate(p_out, trans, ledger, ell: int, puf_bits: int, unit: int = 32) -
                 reward[i] += prob[s] * u
     pi = _gth_stationary(a.copy())
     return float((pi if len(pi) else stationary(a)) @ reward)
+
+
+def unlock_rate_mix(outcomes, trans, cap: int, puf_bits: int, unit: int = 32) -> float:
+    """Exact long-run PUF unlocks per block when a block has several possible outcomes.
+
+    outcomes: (probability per large-scale state, credit bits, draw bits) for each outcome.
+    The draw (demand plus tags) is paid first; the credit arrives after the block. Credits
+    are rounded down and draws up to the lattice, so the rate is pessimistic.
+    """
+    q = np.atleast_2d(np.asarray(trans, float))
+    k, n, seed = len(q), cap // unit + 1, puf_bits // unit
+    a = np.zeros((n * k, n * k))
+    reward = np.zeros(n * k)
+    for deficit in range(n):
+        level = n - 1 - deficit
+        for prob, credit, draw in outcomes:
+            prob = np.broadcast_to(np.asarray(prob, float), (k,))
+            need, up = -(-int(draw) // unit), int(credit) // unit
+            u = max(-(-(need - level) // seed), 0)
+            new = min(n - 1, level + u * seed - need + up)
+            for s in range(k):
+                if prob[s] > 0:
+                    i, c = deficit * k + s, (n - 1 - new) * k
+                    a[i, c : c + k] += prob[s] * q[s]
+                    reward[i] += prob[s] * u
+    pi = _gth_stationary(a.copy())
+    return float((pi if len(pi) else stationary(a)) @ reward)
