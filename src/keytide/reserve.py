@@ -162,3 +162,17 @@ def unlock_rate_mix(outcomes, trans, cap: int, puf_bits: int, unit: int = 32) ->
                     reward[i] += prob[s] * u
     pi = _gth_stationary(a.copy())
     return float((pi if len(pi) else stationary(a)) @ reward)
+
+
+@njit(cache=True)
+def simulate_unlocks(outages, cap, need_pass, need_fail, ell, puf_bits):
+    """PUF unlocks along a boolean outage trace, with the same within-block accounting."""
+    level, unlocks = cap, 0
+    for o in outages:
+        level -= need_fail if o else need_pass
+        while level < 0:
+            level += puf_bits
+            unlocks += 1
+        if not o:
+            level = min(cap, level + ell)
+    return unlocks
