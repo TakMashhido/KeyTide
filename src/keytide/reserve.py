@@ -176,3 +176,20 @@ def simulate_unlocks(outages, cap, need_pass, need_fail, ell, puf_bits):
         if not o:
             level = min(cap, level + ell)
     return unlocks
+
+
+def starvation_prob(p: float, r: int, up: int, horizon: int) -> float:
+    """Exact P(starvation within `horizon` blocks) for i.i.d. outages, from a full reserve."""
+    m = np.zeros((r + 1, r + 1))
+    m[0, 0] = 1
+    for lev in range(1, r + 1):
+        m[lev, lev - 1] += p
+        m[lev, min(r, lev + up)] += 1 - p
+    return float(np.linalg.matrix_power(m, horizon)[r, 0])
+
+
+def stationary(q):
+    q = np.atleast_2d(q)
+    n = len(q)
+    a = np.vstack([q.T - np.eye(n), np.ones(n)])
+    return np.linalg.lstsq(a, np.r_[np.zeros(n), 1], rcond=None)[0]
