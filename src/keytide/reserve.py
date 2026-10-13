@@ -193,3 +193,19 @@ def stationary(q):
     n = len(q)
     a = np.vstack([q.T - np.eye(n), np.ones(n)])
     return np.linalg.lstsq(a, np.r_[np.zeros(n), 1], rcond=None)[0]
+
+
+def modulated_exponent(p_out, trans, kappa: float) -> float:
+    """theta solving rho(Q diag(p e^t + (1-p) e^{-t(kappa-1)})) = 1 (Theorem 4)."""
+    p = np.asarray(p_out, float)
+    q = np.asarray(trans, float)
+    lam = lambda t: np.log(
+        np.abs(np.linalg.eigvals(q * (p * np.exp(t) + (1 - p) * np.exp(-t * (kappa - 1)))[:, None])).max()
+    )
+    hi = -np.log(max(np.max(np.diag(q) * p), 1e-300))
+    lo = hi
+    while lam(lo) >= 0:
+        lo *= 0.7
+        if lo < 1e-9:
+            return 0.0
+    return float(brentq(lam, lo, hi, xtol=1e-12)) if lam(hi) > 0 else hi
