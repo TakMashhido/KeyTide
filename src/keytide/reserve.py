@@ -209,3 +209,27 @@ def modulated_exponent(p_out, trans, kappa: float) -> float:
         if lo < 1e-9:
             return 0.0
     return float(brentq(lam, lo, hi, xtol=1e-12)) if lam(hi) > 0 else hi
+
+
+def bit_time(p_out, trans, cap: int, fail: int, gain: int, unit: int = 8, start: int | None = None) -> float:
+    """Mean blocks to starvation for bit-valued steps on a lattice of `unit` bits.
+
+    Capacity and gain are rounded down and the debit up, so the value is a lower bound.
+    """
+    if gain < unit:
+        return 1.0 * cap / fail if gain <= 0 else bit_time(p_out, trans, cap, fail, gain, max(gain, 1), start)
+    return starvation_time(
+        p_out, trans, cap // unit, gain // unit, None if start is None else min(start, cap) // unit, -(-fail // unit)
+    )
+
+
+@njit(cache=True)
+def simulate_pool(outages, cap, gain, fail, restart):
+    """Number of starvations along a boolean outage trace; each re-seeds the pool to `restart` bits."""
+    level, hits = cap, 0
+    for o in outages:
+        level = level - fail if o else min(cap, level + gain)
+        if level <= 0:
+            hits += 1
+            level = min(cap, restart)
+    return hits
