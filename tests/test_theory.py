@@ -62,3 +62,21 @@ def test_key_length_monotone_in_gain_and_threshold_consistent():
 def test_no_key_from_noise_only():
     c = expected_counts(SRC, Link(1e-9, 1e-4, 0.01), 1e9)
     assert float(key_length(SRC, SEC, *c)) == 0
+
+
+@pytest.mark.parametrize("p", [0.3, 0.1, 1e-2, 1e-4])
+@pytest.mark.parametrize("up", [1, 3, 9])
+def test_starvation_sandwich(p, up):
+    r, k, kappa = 6, 200, up + 1
+    th = lundberg(p, kappa)
+    if th == 0:
+        pytest.skip("no positive drift")
+    exact = starvation_prob(p, r, up, k)
+    assert 1 - (1 - p**r) ** (k // r) <= exact * (1 + 1e-9)
+    assert exact <= k * np.exp(-th * r) * (1 + 1e-9)
+    assert lundberg_floor(p, kappa) <= th + 1e-9 <= np.log(1 / p) + 2e-9
+    assert starvation_time(p, 1.0, r, up) >= 0.5 * np.exp(th * r)
+
+
+def test_one_shot_refill_equals_run_formula_deep_in_the_tail():
+    assert starvation_time(1e-4, 1.0, 6, 20) == pytest.approx(mean_time_runs(1e-4, 6), rel=1e-9)
