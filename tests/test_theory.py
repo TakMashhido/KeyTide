@@ -80,3 +80,31 @@ def test_starvation_sandwich(p, up):
 
 def test_one_shot_refill_equals_run_formula_deep_in_the_tail():
     assert starvation_time(1e-4, 1.0, 6, 20) == pytest.approx(mean_time_runs(1e-4, 6), rel=1e-9)
+
+
+def test_chain_matches_ledger_simulation():
+    rng = np.random.default_rng(0)
+    o = rng.random(2_000_000) < 0.2
+    hits = simulate_pool(o, 4096, 512, 1024, 4096)
+    assert bit_time(0.2, 1.0, 4096, 1024, 512) == pytest.approx(len(o) / hits, rel=0.05)
+
+
+@pytest.mark.parametrize("pads", [GATED, PER_MESSAGE])
+def test_unlock_rate_matches_modulated_simulation(pads):
+    rng = np.random.default_rng(1)
+    p, q, n = np.array([0.05, 1.0]), np.array([[0.98, 0.02], [0.4, 0.6]]), 1_500_000
+    u, s, o = rng.random((n, 2)), 0, np.empty(n, bool)
+    for i in range(n):
+        o[i] = u[i, 0] < p[s]
+        s = int(u[i, 1] >= q[s, 0])
+    led = Ledger(960, *pads, 8192)
+    sim = simulate_unlocks(o, led.cap, led.demand + led.pads_pass, led.demand + led.pads_fail, 2048, 1792) / n
+    assert unlock_rate(p, q, led, 2048, 1792, unit=64) == pytest.approx(sim, rel=0.04)
+
+
+def test_blockage_ceiling():
+    q = np.array([[0.9998, 0.0002], [0.3, 0.7]])
+    th = [modulated_exponent([p, 1.0], q, 2.5) for p in (1e-1, 1e-3, 1e-6)]
+    assert th[0] <= th[1] <= th[2] <= -np.log(0.7) + 1e-9
+    slope = np.log(starvation_time([1e-3, 1.0], q, 60, 3, dn=2) / starvation_time([1e-3, 1.0], q, 40, 3, dn=2)) / 10
+    assert slope == pytest.approx(modulated_exponent([1e-3, 1.0], q, 2.5), rel=0.01)
