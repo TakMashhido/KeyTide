@@ -54,3 +54,29 @@ def cascade(a: np.ndarray, b: np.ndarray, qber: float, rng, passes: int = 14):
                 if q != j and err[pq[bq * kq : min((bq + 1) * kq, n)]].sum() & 1:
                     odd.append((q, bq))
     return b, leak
+
+
+def toeplitz(bits: np.ndarray, ell: int, seed: np.ndarray) -> np.ndarray:
+    """Two-universal Toeplitz hash to ell bits; seed has len(bits)+ell-1 bits."""
+    c = fftconvolve(seed.astype(float), bits.astype(float))
+    return (np.rint(c[len(bits) - 1 : len(bits) - 1 + ell]).astype(np.int64) & 1).astype(np.uint8)
+
+
+def poly_mac(message: bytes, key: int, pad: int) -> int:
+    """Polynomial-evaluation hash over GF(2^128) (GHASH field) encrypted with a one-time pad."""
+    r = (1 << 128) | 0x87
+    acc = 0
+    msg = message + len(message).to_bytes(16, "big")
+    msg = message.ljust(-(-len(message) // 16) * 16, b"\0") + msg[-16:]
+    for i in range(0, len(msg), 16):
+        acc ^= int.from_bytes(msg[i : i + 16], "big")
+        prod, x, y = 0, acc, key
+        while y:
+            if y & 1:
+                prod ^= x
+            y >>= 1
+            x <<= 1
+            if x >> 128:
+                x ^= r
+        acc = prod
+    return acc ^ pad
