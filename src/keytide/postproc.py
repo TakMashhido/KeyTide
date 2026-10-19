@@ -80,3 +80,20 @@ def poly_mac(message: bytes, key: int, pad: int) -> int:
                 x ^= r
         acc = prod
     return acc ^ pad
+
+
+class CodeOffset:
+    """Code-offset secure sketch with a BCH(n, k, t) code."""
+
+    def __init__(self, n: int, k: int):
+        self.code = galois.BCH(n, k)
+
+    def sketch(self, w: np.ndarray, rng) -> np.ndarray:
+        msg = galois.GF2(rng.integers(0, 2, (len(w), self.code.k), np.uint8))
+        return w ^ np.asarray(self.code.encode(msg))
+
+    def recover(self, w_noisy: np.ndarray, helper: np.ndarray):
+        """Returns (recovered responses, per-word success flags)."""
+        cw = galois.GF2((w_noisy ^ helper).astype(np.uint8))
+        dec, nerr = self.code.decode(cw, output="codeword", return_errors=True)
+        return np.asarray(dec) ^ helper, np.asarray(nerr) >= 0
