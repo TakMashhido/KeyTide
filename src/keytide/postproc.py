@@ -97,3 +97,7 @@ class CodeOffset:
         cw = galois.GF2((w_noisy ^ helper).astype(np.uint8))
         dec, nerr = self.code.decode(cw, output="codeword", return_errors=True)
         return np.asarray(dec) ^ helper, np.asarray(nerr) >= 0
+
+
+def efficiency(leak: int, n: int, qber: float) -> float:
+    return leak / (n * float(h2(qber)))
