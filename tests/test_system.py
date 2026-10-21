@@ -33,3 +33,43 @@ def test_outage_theory_matches_counts(nt, nr, j):
 def test_ledger_charges_pads_only_on_success_when_gated():
     assert Ledger(1000, *GATED, 8192).steps(2048) == (1000, 792)
     assert Ledger(1000, *PER_MESSAGE, 8192).steps(2048) == (1384, 280)
+
+
+def test_cascade_corrects_and_respects_budget():
+    rng = np.random.default_rng(2)
+    a = rng.integers(0, 2, 30_000, np.uint8)
+    b = a ^ (rng.random(a.size) < 0.012).astype(np.uint8)
+    fixed, leak = cascade(a, b, 0.012, rng)
+    q = (a != b).mean()
+    assert (fixed == a).all()
+    assert leak <= Security().f_ec * a.size * (-q * np.log2(q) - (1 - q) * np.log2(1 - q))
+
+
+def test_toeplitz_matches_definition_and_is_linear():
+    rng = np.random.default_rng(4)
+    x, y = rng.integers(0, 2, (2, 500), np.uint8)
+    s = rng.integers(0, 2, 500 + 63, np.uint8)
+    t = np.array([[s[499 + i - j] for j in range(500)] for i in range(64)])
+    assert (toeplitz(x, 64, s) == t @ x % 2).all()
+    assert (toeplitz(x ^ y, 64, s) == toeplitz(x, 64, s) ^ toeplitz(y, 64, s)).all()
+
+
+def test_mac_detects_changes():
+    k, p = 0x1234567890ABCDEF << 32, 0xFEDCBA
+    t = poly_mac(b"transcript" * 9, k, p)
+    assert t == poly_mac(b"transcript" * 9, k, p)
+    assert len({t, poly_mac(b"transcripT" * 9, k, p), poly_mac(b"transcript" * 9 + b"\0", k, p)}) == 3
+
+
+def test_bch_parameters_and_sketch():
+    tab = {t: k for _, k, t in bch_table(10)}
+    assert (tab[1], tab[2], tab[5]) == (1013, 1003, 973)  # standard BCH table, n = 1023
+    d = reserve_design(0.026, 0.85)
+    rng = np.random.default_rng(5)
+    co = CodeOffset(127, 64)
+    w = rng.integers(0, 2, (4, 127), np.uint8)
+    h = co.sketch(w, rng)
+    e = np.zeros_like(w)
+    e[:, rng.choice(127, 10, replace=False)] = 1
+    rec, ok = co.recover(w ^ e, h)
+    assert ok.all() and (rec == w).all() and d["ell"] > 0
