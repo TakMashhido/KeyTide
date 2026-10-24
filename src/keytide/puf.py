@@ -72,3 +72,22 @@ def reserve_design(ber: float, h_min: float, eps_fe=1e-12, frr=1e-6, blocks=4, n
         if ell > 0 and (best is None or ell > best["ell"]):
             best = dict(n=n, k=k, t=t, ell=ell, cells=blocks * n, frr=float(fail))
     return best
+
+
+PAIR_LAG = 64  # same bit of the next equally-biased 32-bit word on this SRAM layout
+REGION = slice(2 * 32768, 19 * 32768)  # 68 kB free of firmware data (inter-device HD is flat here)
+SCREEN_HD = 0.10  # enrolment test, placed in the gap of the measured template distances
+
+
+def _enrol(bits, enrol):
+    ones = bits[:, :enrol].sum(1)
+    return ones > enrol / 2, (ones == 0) | (ones == enrol)
+
+
+def screen_devices(bits: np.ndarray, enrol=5) -> tuple[np.ndarray, np.ndarray]:
+    """Distance of each device from the majority template of all others; keep if >= SCREEN_HD."""
+    ref, _ = _enrol(bits[:, :, REGION], enrol)
+    tot = ref.sum(0)
+    others = (tot[None] - ref) > (len(ref) - 1) / 2
+    hd = (ref ^ others).mean(1)
+    return hd, hd >= SCREEN_HD
