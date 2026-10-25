@@ -91,3 +91,50 @@ def screen_devices(bits: np.ndarray, enrol=5) -> tuple[np.ndarray, np.ndarray]:
     others = (tot[None] - ref) > (len(ref) - 1) / 2
     hd = (ref ^ others).mean(1)
     return hd, hd >= SCREEN_HD
+
+
+def debiased_profile(bits: np.ndarray, enrol=5, lag=PAIR_LAG, balance=0.10) -> dict:
+    """Pair-debiased (von Neumann), dark-bit-masked responses of screened devices.
+
+    A pair (j, j+lag) is eligible if the *other* devices' one-probabilities differ by at
+    most `balance`; it is kept if both cells were constant over enrolment and differ, and
+    its bit is the first cell. Entropy is measured by a leave-one-device-out template
+    attack that predicts each kept bit from all other devices.
+    """
+    hd_t, ok = screen_devices(bits, enrol)
+    w = bits[ok][:, :, REGION]
+    dev, _, n = w.shape
+    ref, stable = _enrol(w, enrol)
+    a = np.flatnonzero((np.arange(n) // lag) % 2 == 0)
+    a = a[a + lag < n]
+    b = a + lag
+    tot = ref.sum(0)
+    ber, guess, count, val = [], [], [], []
+    for d in range(dev):
+        pa, pb = ((tot[c] - ref[d, c]) / (dev - 1) for c in (a, b))
+        keep = (np.abs(pa - pb) <= balance) & stable[d, a] & stable[d, b] & (ref[d, a] != ref[d, b])
+        x = ref[d, a[keep]]
+        # likelihood-ratio guess of (1,0) versus (0,1) given the public keep flag
+        g = pa[keep] * (1 - pb[keep]) > pb[keep] * (1 - pa[keep])
+        guess.append((g == x).mean())
+        ber.append((w[d, enrol:][:, a[keep]] != x).mean())
+        count.append(int(keep.sum()))
+        val.append(x.mean())
+    ber, guess, count = map(np.array, (ber, guess, count))
+    return dict(
+        devices=len(bits),
+        passed=int(ok.sum()),
+        raw_ber=float((w[:, enrol:] != ref[:, None]).mean()),
+        raw_h_min=float(-np.log2(np.maximum(ref.mean(0), 1 - ref.mean(0))).mean()),
+        ones=float(np.mean(val)),
+        ber_mean=float(ber.mean()),
+        ber_worst=float(ber.max()),
+        guess_mean=float(guess.mean()),
+        guess_worst=float(guess.max()),
+        h_min=float(-np.log2(max(guess.max(), 0.5))),
+        bits_min=int(count.min()),
+        bits_mean=float(count.mean()),
+        ber=ber.tolist(),
+        guess=guess.tolist(),
+        bits=count.tolist(),
+    )
