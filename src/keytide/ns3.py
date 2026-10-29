@@ -42,3 +42,14 @@ def design_args(d):
         ell=d.ell,
         **source_args(d.source, d.sc.sec),
     )
+
+
+def run(**kw) -> str:
+    env = dict(os.environ, LD_LIBRARY_PATH=str(ROOT / "lib"))
+    args = [str(EXE)] + [f"--{k}={v:.17g}" if isinstance(v, float) else f"--{k}={v}" for k, v in kw.items()]
+    return subprocess.run(args, env=env, check=True, capture_output=True, text=True).stdout
+
+
+def run_many(jobs: list[dict], workers=10) -> list[dict]:
+    with ThreadPoolExecutor(workers) as ex:
+        return [json.loads(o) for o in ex.map(lambda j: run(**j), jobs)]
