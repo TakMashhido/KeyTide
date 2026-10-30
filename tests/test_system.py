@@ -73,3 +73,12 @@ def test_bch_parameters_and_sketch():
     e[:, rng.choice(127, 10, replace=False)] = 1
     rec, ok = co.recover(w ^ e, h)
     assert ok.all() and (rec == w).all() and d["ell"] > 0
+
+
+@pytest.mark.skipif(not ns3.EXE.exists(), reason="run scripts/setup_ns3.sh first")
+def test_cpp_and_python_finite_key_agree():
+    rng = np.random.default_rng(6)
+    for _ in range(5):
+        c = [rng.integers(2000, 90000, 3), rng.integers(20, 400, 3), rng.integers(2000, 40000, 3), rng.integers(20, 200, 3)]
+        cpp = float(ns3.run(counts=",".join(str(float(x)) for v in c for x in v), **ns3.source_args(SRC, Security())))
+        assert cpp == pytest.approx(float(key_length(SRC, Security(), *c)), rel=1e-9, abs=1e-6)
