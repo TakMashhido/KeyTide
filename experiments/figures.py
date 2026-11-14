@@ -135,3 +135,39 @@ def outage():
     a.legend(loc="lower right")
     tag(a, "(c) Split-step wave optics")
     finish(fig, "outage")
+
+
+def exchange():
+    e4 = load("e4_exchange")
+    fig, ax = plt.subplots(1, 2, figsize=(3.5, 1.5), layout="constrained")
+    a = ax[0]
+    L = np.log(10)
+    for n in C:
+        r = [x for x in e4["points"] if name(x) == n]
+        a.plot(
+            [x["E"] / L for x in r], [x["lnT"] / L for x in r], MK[n], color=C[n], mfc="none", ms=2.6, mew=0.6, label=lab(n)
+        )
+        m = [x for x in r if "lnT_mc" in x]
+        a.plot([x["E"] / L for x in m], [x["lnT_mc"] / L for x in m], "x", color="0.4", ms=2.6, mew=0.6)
+    a.plot([0, 60], [0, 60], "k-", lw=0.7)
+    a.set(xlim=(0, 60), ylim=(0, 60), xlabel=r"$\log_{10}e^{\,\mathcal{E}}$", ylabel=r"$\log_{10}{\rm E}[T/T_{\rm b}]$")
+    a.legend(loc="lower right", fontsize=6, handlelength=0.8, handletextpad=0.3, labelspacing=0.25)
+    tag(a, "(a) Exchange law")
+    a = ax[1]
+    for tb, c, m in ((0.02, "#0072B2", "s"), (0.1, "#D55E00", "^"), (0.4, "#009E73", "v")):
+        r = [x for x in e4["ceiling"] if x["tau_b"] == tb]
+        a.plot(
+            [x["nt"] for x in r],
+            [x["theta"] for x in r],
+            m + "-",
+            color=c,
+            ms=2.8,
+            label=rf"$\tau_{{\rm B}}={tb * 1e3:.0f}$ ms",
+        )
+        a.axhline(r[0]["cap"], color=c, ls=":", lw=0.8)
+    r = [x for x in e4["ceiling"] if x["tau_b"] == 0.02]
+    a.plot([x["nt"] for x in r], [x["theta_iid"] for x in r], "k--", lw=0.9, label="no blockage")
+    a.set(ylim=(0, 10), xticks=[1, 4, 8, 12, 16], xlabel=r"Apertures $N_{\rm T}$", ylabel=r"Exponent $\theta$")
+    a.legend(loc="upper right", bbox_to_anchor=(1, 0.56), fontsize=6)
+    tag(a, "(b) Blockage ceiling")
+    finish(fig, "exchange")
