@@ -171,3 +171,32 @@ def exchange():
     a.legend(loc="upper right", bbox_to_anchor=(1, 0.56), fontsize=6)
     tag(a, "(b) Blockage ceiling")
     finish(fig, "exchange")
+
+
+def provision():
+    e5 = load("e5_provision")
+    fig, ax = plt.subplots(1, 2, figsize=(3.5, 1.5), layout="constrained")
+    a = ax[0]
+    for n in ("1x1", "2x2"):
+        for g, ls in ((True, "-"), (False, "--")):
+            r = [x for x in e5["pool"] if x["cfg"] == n and x["gated"] == g and x["cap"]]
+            a.plot(
+                [x["demand"] / 1e3 for x in r],
+                [x["cap"] / 1e3 for x in r],
+                MK[n] + ls,
+                color=C[n],
+                ms=3,
+                mfc=C[n] if g else "none",
+                label=f"{lab(n)} {'gated' if g else 'per-msg.'}",
+            )
+    a.set(xlabel=r"Demand $D$ (kb/s)", ylabel=r"Pool $C$ (kbit)", xlim=(0, 26), ylim=(0, 118), yticks=[0, 25, 50, 75, 100])
+    a.legend(loc="upper left", fontsize=6, labelspacing=0.25)
+    tag(a, "(a) Reserve needed")
+    a = ax[1]
+    for n in ("1x1", "2x1", "1x2", "2x2"):
+        r = [x for x in e5["latency"] if x["cfg"] == n and x["ms"]]
+        a.plot([x["demand"] / 1e3 for x in r], [x["ms"] for x in r], MK[n] + "-", color=C[n], ms=3, label=lab(n))
+    a.set(xlabel=r"Demand $D$ (kb/s)", ylabel=r"Shortest $T_{\rm b}$ (ms)", ylim=(0, 175), xlim=(0, 34))
+    a.legend(loc="lower right", ncol=2, fontsize=6)
+    tag(a, "(b) Block latency")
+    finish(fig, "provision")
