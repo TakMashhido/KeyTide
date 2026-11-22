@@ -1,0 +1,12 @@
+{'nt': 2, 'nr': 1, 'mode': 'per_message', 'jamDuty': 0.0, 'jamY0': 0.0003} out 0.040 denied 0.0004 starve/min 1.25 padsfail/s 122 lat95 37 ms kB/blk 143
+{'nt': 2, 'nr': 1, 'mode': 'per_message', 'jamDuty': 0.02, 'jamY0': 0.0003} out 0.151 denied 0.0053 starve/min 16.75 padsfail/s 472 lat95 37 ms kB/blk 143
+{'nt': 2, 'nr': 1, 'mode': 'per_message', 'jamDuty': 0.05, 'jamY0': 0.0003} out 0.299 denied 0.0209 starve/min 62.25 padsfail/s 942 lat95 38 ms kB/blk 145
+{'nt': 2, 'nr': 1, 'mode': 'per_message', 'jamDuty': 0.1, 'jamY0': 0.0003} out 0.464 denied 0.0472 starve/min 129.50 padsfail/s 1467 lat95 39 ms kB/blk 146
+{'nt': 2, 'nr': 1, 'mode': 'gated', 'jamDuty': 0.0, 'jamY0': 0.0003} out 0.040 denied 0.0000 starve/min 0.00 padsfail/s 0 lat95 38 ms kB/blk 143
+{'nt': 2, 'nr': 1, 'mode': 'gated', 'jamDuty': 0.02, 'jamY0': 0.0003} out 0.151 denied 0.0004 starve/min 1.50 padsfail/s 0 lat95 37 ms kB/blk 143
+{'nt': 2, 'nr': 1, 'mode': 'gated', 'jamDuty': 0.05, 'jamY0': 0.0003} out 0.299 denied 0.0027 starve/min 8.00 padsfail/s 0 lat95 37 ms kB/blk 145
+{'nt': 2, 'nr': 1, 'mode': 'gated', 'jamDuty': 0.1, 'jamY0': 0.0003} out 0.464 denied 0.0184 starve/min 45.00 padsfail/s 0 lat95 37 ms kB/blk 145
+{'nt': 2, 'nr': 1, 'mode': 'pqc', 'jamDuty': 0.0, 'jamY0': 0.0003} out 0.040 denied 0.0000 starve/min 0.00 padsfail/s 0 lat95 40 ms kB/blk 162
+{'nt': 2, 'nr': 1, 'mode': 'pqc', 'jamDuty': 0.02, 'jamY0': 0.0003} out 0.151 denied 0.0003 starve/min 0.50 padsfail/s 0 lat95 41 ms kB/blk 161
+{'nt': 2, 'nr': 1, 'mode': 'pqc', 'jamDuty': 0.05, 'jamY0': 0.0003} out 0.299 denied 0.0020 starve/min 3.75 padsfail/s 0 lat95 40 ms kB/blk 161
+{'nt': 2, 'nr': 1, 'mode': 'pqc', 'jamDuty': 0.1, 'jamY0': 0.0003} out 0.464 denied 0.0171 starve/min 32.00 padsfail/s 0 lat95 40 ms kB/blk 161

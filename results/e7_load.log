@@ -1,0 +1,4 @@
+{'nt': 2, 'nr': 1, 'mode': 'gated', 'stations': 4, 'stationRate': 100000.0} out 0.040 denied 0.0000 starve/min 0.00 padsfail/s 0 lat95 33 ms kB/blk 143
+{'nt': 2, 'nr': 1, 'mode': 'gated', 'stations': 4, 'stationRate': 2000000.0} out 0.040 denied 0.0000 starve/min 0.00 padsfail/s 0 lat95 42 ms kB/blk 143
+{'nt': 2, 'nr': 1, 'mode': 'gated', 'stations': 4, 'stationRate': 4000000.0} out 0.040 denied 0.0000 starve/min 0.00 padsfail/s 0 lat95 57 ms kB/blk 143
+{'nt': 2, 'nr': 1, 'mode': 'gated', 'stations': 4, 'stationRate': 6000000.0} out 0.040 denied 0.0000 starve/min 0.00 padsfail/s 0 lat95 84 ms kB/blk 143
