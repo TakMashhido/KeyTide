@@ -200,3 +200,34 @@ def provision():
     a.legend(loc="lower right", ncol=2, fontsize=6)
     tag(a, "(b) Block latency")
     finish(fig, "provision")
+
+
+def system():
+    """Measured PUF quality (e6) next to the ns-3 starvation rate (e7)."""
+    chk, pr = load("e7_check"), load("e6_puf")["profile"]
+    fig, ax = plt.subplots(1, 2, figsize=(3.5, 1.5), layout="constrained")
+    a = ax[1]
+    for n, xy in (("1x1", (4.6, 1.3)), ("2x1", (10.4, 0.05)), ("1x2", (11.2, 0.014))):
+        for m, ls in (("gated", "-"), ("per_message", "--")):
+            r = [x for x in chk if x["cfg"] == n and x["mode"] == m]
+            a.plot([x["demand"] / 1e3 for x in r], [x["chain"] for x in r], ls, color=C[n], lw=0.9)
+            r = [x for x in r if x["ns3"] > 0]
+            y = np.array([x["ns3"] for x in r])
+            se = np.array([x["se"] for x in r])
+            err = [np.minimum(se, 0.8 * y), se]  # a bar reaching zero is cut on the log axis
+            face = C[n] if m == "gated" else "none"
+            a.errorbar([x["demand"] / 1e3 for x in r], y, yerr=err, fmt=MK[n], color=C[n], ms=3.2, capsize=1.5, mfc=face)
+        a.text(*xy, lab(n), color=C[n], fontsize=6.5, bbox=dict(fc="w", ec="none", pad=0.6, alpha=0.85))
+    a.set(yscale="log", ylim=(1e-2, 2e3), xlim=(3.6, 12.6), xlabel=r"Demand $D$ (kb/s)", ylabel="Unlocks per minute")
+    a.plot([], [], "k-", label="gated")
+    a.plot([], [], "k--", label="per-message")
+    a.legend(loc="upper left", fontsize=6)
+    tag(a, "(b) Starvation in ns-3")
+    a = ax[0]
+    a.plot(np.array(pr["ber"]) * 100, -np.log2(pr["guess"]), "o", color="#0072B2", mfc="none", ms=2.8, mew=0.7)
+    a.plot(pr["raw_ber"] * 100, pr["raw_h_min"], "x", color="#D55E00", ms=5, mew=1.2)
+    a.annotate("raw cells", (pr["raw_ber"] * 100, pr["raw_h_min"]), (3.3, 0.5), fontsize=6.5)
+    a.annotate("after debiasing", (1.9, 0.94), (2.75, 0.84), fontsize=6.5)
+    a.set(xlabel="Bit error rate (%)", ylabel="Min-entropy (bit/cell)", ylim=(0.3, 1.03), xlim=(1, 5.2))
+    tag(a, "(a) Measured SRAM cells")
+    finish(fig, "system")
