@@ -1,0 +1,10 @@
+SISO, throughput-optimal             J=8 ell=  8192 p=3.92e-01 net=  27.0kb/s turb-only MTTS=1.16e+03s unlocks/yr=5.35e+04 PUF life=0.000243yr
+SISO, drift rule                     J=5 ell=  4096 p=5.56e-01 net=  12.5kb/s turb-only MTTS=7.94e+01s unlocks/yr=1.34e+06 PUF life=9.73e-06yr
+2x2, throughput-optimal              J=8 ell= 16384 p=1.27e-01 net=  84.1kb/s turb-only MTTS=2.18e+07s unlocks/yr=247 PUF life=0.0526yr
+2x2, drift rule                      J=3 ell=  2896 p=3.57e-01 net=  20.3kb/s turb-only MTTS=1.26e+06s unlocks/yr=1.56e+03 PUF life=0.00833yr
+2x2, reserve-optimal, per-message    J=8 ell= 11585 p=7.44e-03 net=  66.4kb/s turb-only MTTS=2.32e+18s unlocks/yr=168 PUF life=0.0774yr
+KeyTide 1x1                          J=7 ell=  2896 p=8.74e-02 net=  17.0kb/s turb-only MTTS=4.04e+13s unlocks/yr=13.2 PUF life=0.981yr
+KeyTide 2x1                          J=7 ell=  4096 p=8.87e-02 net=  24.7kb/s turb-only MTTS=7.68e+13s unlocks/yr=13 PUF life=0.999yr
+KeyTide 1x2                          J=7 ell=  5792 p=5.60e-03 net=  38.9kb/s turb-only MTTS=4.72e+30s unlocks/yr=10.6 PUF life=1.22yr
+Equal-area single 1x2                J=4 ell=  4096 p=1.54e-01 net=  40.2kb/s turb-only MTTS=3.13e+18s unlocks/yr=10.5 PUF life=1.24yr
+KeyTide 2x2                          J=4 ell=  2896 p=4.36e-02 net=  31.2kb/s turb-only MTTS=3.75e+31s unlocks/yr=9.11 PUF life=1.43yr
