@@ -1,0 +1,20 @@
+km 1.0 throughput 1x1  s2 0.10 tau 11.7ms unlocks/yr 1.03e+04 p 0.054 Tb 23ms ell 8192 rate 300.2
+km 1.0 keytide 1x1     s2 0.10 tau 11.7ms unlocks/yr 5.95 p 0.038 Tb 23ms ell 8192 rate 327.5
+km 1.0 keytide 2x1     s2 0.10 tau 11.7ms unlocks/yr 5.9 p 0.0055 Tb 23ms ell 8192 rate 338.4
+km 1.0 keytide 2x2     s2 0.10 tau 11.7ms unlocks/yr 6.8 p 0.0028 Tb 70ms ell 8192 rate 113.1
+km 2.0 throughput 1x1  s2 0.39 tau 16.5ms unlocks/yr 549 p 0.19 Tb 82ms ell 8192 rate 72.5
+km 2.0 keytide 1x1     s2 0.39 tau 16.5ms unlocks/yr 6.9 p 0.11 Tb 66ms ell 4096 rate 51.8
+km 2.0 keytide 2x1     s2 0.39 tau 16.5ms unlocks/yr 6.44 p 0.036 Tb 66ms ell 4096 rate 56.1
+km 2.0 keytide 2x2     s2 0.39 tau 16.5ms unlocks/yr 6.54 p 0.055 Tb 66ms ell 8192 rate 113.7
+km 3.0 throughput 1x1  s2 0.70 tau 20.2ms unlocks/yr 5.35e+04 p 0.39 Tb 162ms ell 8192 rate 27.0
+km 3.0 keytide 1x1     s2 0.70 tau 20.2ms unlocks/yr 13.2 p 0.087 Tb 141ms ell 2896 rate 17.0
+km 3.0 keytide 2x1     s2 0.70 tau 20.2ms unlocks/yr 13 p 0.089 Tb 141ms ell 4096 rate 24.7
+km 3.0 keytide 2x2     s2 0.70 tau 20.2ms unlocks/yr 9.11 p 0.044 Tb 81ms ell 2896 rate 31.2
+km 4.0 throughput 1x1  s2 0.90 tau 23.3ms unlocks/yr 1.29e+08 p 0.57 Tb 140ms ell 2048 rate 2.4
+km 4.0 keytide 1x1     s2 0.90 tau 23.3ms infeasible
+km 4.0 keytide 2x1     s2 0.90 tau 23.3ms infeasible
+km 4.0 keytide 2x2     s2 0.90 tau 23.3ms unlocks/yr 11.8 p 0.032 Tb 140ms ell 2896 rate 18.3
+km 5.0 throughput 1x1  s2 1.00 tau 26.1ms unlocks/yr 2.18e+08 p 0.72 Tb 156ms ell 1024 rate -1.3
+km 5.0 keytide 1x1     s2 1.00 tau 26.1ms infeasible
+km 5.0 keytide 2x1     s2 1.00 tau 26.1ms infeasible
+km 5.0 keytide 2x2     s2 1.00 tau 26.1ms unlocks/yr 4.6e+04 p 0.22 Tb 156ms ell 2048 rate 9.0
