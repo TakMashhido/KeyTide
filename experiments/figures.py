@@ -231,3 +231,31 @@ def system():
     a.set(xlabel="Bit error rate (%)", ylabel="Min-entropy (bit/cell)", ylim=(0.3, 1.03), xlim=(1, 5.2))
     tag(a, "(a) Measured SRAM cells")
     finish(fig, "system")
+
+
+def sensitivity():
+    fig, ax = plt.subplots(1, 2, figsize=(3.5, 1.5), layout="constrained", sharey=True)
+    sty = {
+        "throughput 1x1": ("#D55E00", "^--", r"throughput-opt. 1$\times$1"),
+        "keytide 1x1": ("#000000", "o-", r"KeyTide 1$\times$1"),
+        "keytide 2x1": ("#0072B2", "s-", r"KeyTide 2$\times$1"),
+        "keytide 1x2": ("#CC79A7", "D-", r"KeyTide 1$\times$2"),
+        "keytide 2x2": ("#009E73", "v-", r"KeyTide 2$\times$2"),
+    }
+    for a, f in zip(ax, ("e10_cn2", "e10_km"), strict=True):
+        for k, (c, m, lb) in sty.items():
+            r = [x for x in load(f) if x["rule"] == k and x["unlocks_year"]]
+            a.semilogy([x["x"] for x in r], [x["unlocks_year"] for x in r], m, color=c, ms=3, label=lb)
+        a.grid(True)
+    ax[0].set(
+        xscale="log",
+        xlabel=r"$C_n^2$ (m$^{-2/3}$)",
+        ylabel="PUF unlocks per year",
+        ylim=(1, 1e15),
+        yticks=[1e1, 1e4, 1e7, 1e10],
+    )
+    ax[0].legend(loc="upper left", fontsize=5.8, labelspacing=0.25)
+    ax[1].set(xlabel="Distance (km)", xticks=[1, 2, 3, 4, 5])
+    tag(ax[0], "(a) Turbulence, 3 km")
+    tag(ax[1], r"(b) Distance")
+    finish(fig, "sensitivity")
