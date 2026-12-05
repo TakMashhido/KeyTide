@@ -1,0 +1,12 @@
+{'cfg': '1x1', 'scheme': 'le26', 'demand': 8000, 'pool': 41472}
+{'cfg': '1x1', 'scheme': 'per_message', 'demand': 8000, 'pool': 24576}
+{'cfg': '1x1', 'scheme': 'two_keys', 'demand': 8000, 'pool': 26112}
+{'cfg': '1x1', 'scheme': 'response', 'demand': 8000, 'pool': 22528}
+{'cfg': '1x1', 'scheme': 'gated', 'demand': 8000, 'pool': 18688}
+{'cfg': '1x1', 'scheme': 'pqc', 'demand': 8000, 'pool': 18176}
+{'cfg': '2x2', 'scheme': 'le26', 'demand': 8000, 'pool': 39936}
+{'cfg': '2x2', 'scheme': 'per_message', 'demand': 8000, 'pool': 24576}
+{'cfg': '2x2', 'scheme': 'two_keys', 'demand': 8000, 'pool': 26112}
+{'cfg': '2x2', 'scheme': 'response', 'demand': 8000, 'pool': 22528}
+{'cfg': '2x2', 'scheme': 'gated', 'demand': 8000, 'pool': 17664}
+{'cfg': '2x2', 'scheme': 'pqc', 'demand': 8000, 'pool': 17408}
