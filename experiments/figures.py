@@ -259,3 +259,26 @@ def sensitivity():
     tag(ax[0], "(a) Turbulence, 3 km")
     tag(ax[1], r"(b) Distance")
     finish(fig, "sensitivity")
+
+
+def pool():
+    """One simulated pool trace under both tag rules."""
+    e = load("e13_trace")
+    fig, a = plt.subplots(figsize=(3.5, 1.5), layout="constrained")
+    t, w = np.array(e["t"]), e["gated"]["working"] / 1e3
+    a.axhspan(0, w, color="#009E73", alpha=0.22, lw=0)
+    a.axvspan(*e["blocked"], color="0.55", alpha=0.28, lw=0)
+    a.text(np.mean(e["blocked"]), 18.1, "beam blocked", fontsize=6.3, ha="center")
+    a.axhline(e["cap"] / 1e3, color="k", lw=0.6, ls=":")
+    for k, c, lb in (("per_message", "#D55E00", "per-message tags"), ("gated", "#00805E", "count-gated")):
+        a.step(t, np.array(e[k]["level"]) / 1e3, where="post", color=c, lw=1.2, label=lb)
+    u = e["per_message"]["unlocks"]
+    a.plot(u, [0.9] * len(u), "*", color="#D55E00", ms=6.5, mec="w", mew=0.4, label="PUF unlock")
+    x = t[np.array(e["turb"], bool)]
+    a.plot(x, np.full(len(x), -1.3), "|", color="0.25", ms=5, mew=0.9, label="turbulence outage", clip_on=False)
+    a.text(0.3, w / 2, r"working balance $w$", fontsize=6.3, va="center")
+    a.text(0.3, e["cap"] / 1e3 + 0.4, r"pool limit $C$", fontsize=6.3)
+    a.set(xlim=(0, t[-1]), ylim=(-2.4, 20.5), xlabel="Time (s)", ylabel="Stored key (kbit)", yticks=[0, 5, 10, 15])
+    a.legend(loc="lower left", bbox_to_anchor=(0.0, 0.2), fontsize=6)
+    a.grid(True)
+    finish(fig, "pool")
