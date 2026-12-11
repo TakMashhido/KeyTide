@@ -82,3 +82,26 @@ def test_cpp_and_python_finite_key_agree():
         c = [rng.integers(2000, 90000, 3), rng.integers(20, 400, 3), rng.integers(2000, 40000, 3), rng.integers(20, 200, 3)]
         cpp = float(ns3.run(counts=",".join(str(float(x)) for v in c for x in v), **ns3.source_args(SRC, Security())))
         assert cpp == pytest.approx(float(key_length(SRC, Security(), *c)), rel=1e-9, abs=1e-6)
+
+
+def test_unlock_rate_mix_matches_binary_chain():
+    from keytide.reserve import unlock_rate, unlock_rate_mix
+    from keytide.system import Ledger
+
+    led = Ledger(900, 0, 256, 8192)
+    p, q = [0.1, 1.0], [[0.99, 0.01], [0.3, 0.7]]
+    ref = unlock_rate(p, q, led, 2048, 1380, unit=32)
+    mix = unlock_rate_mix([(p, 0, 900), ([0.9, 0.0], 2048, 900 + 256)], q, 8192, 1380, unit=32)
+    assert abs(mix - ref) <= 1e-9 + 1e-6 * ref
+
+
+def test_ladder_matches_monte_carlo():
+    import numpy as np
+
+    from keytide.system import Design, Scenario
+
+    d = Design(Scenario(), 1, 1, 7, 2896, "siso")
+    lv = (2896, 6888)
+    got = d.ladder(lv)
+    mc = d.ladder_mc(np.random.default_rng(5), 100_000, lv)
+    assert np.all(np.abs(got - mc) < 0.01)
