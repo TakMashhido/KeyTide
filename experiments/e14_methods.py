@@ -97,3 +97,97 @@ def pool_needed(a):
         mid = (lo + hi) // 2
         lo, hi = (lo, mid) if ok(mid) else (mid, hi)
     return hi
+
+
+# Published methods: array, design families, authentication bits (fail, pass), own design rule
+PER_MESSAGE, GATED = SCHEMES["per_message"], SCHEMES["gated"]
+METHODS = {
+    "wang18": ("siso11", ("max_rate",), PER_MESSAGE, "rate"),  # real-time selection; best cut is zero here
+    "yuan20": ("hop12", ("max_rate",), PER_MESSAGE, "rate"),  # receiver diversity, summed apertures
+    "kumar25": ("sel22", ("max_rate",), PER_MESSAGE, "rate"),  # CSI-based MIMO, strongest aperture
+    "le26": ("siso11", ("min_pulses",), SCHEMES["le26"], "drift"),
+    "lazzari26": ("siso11", ("min_pulses", "max_rate"), SCHEMES["response"], "reserve"),
+    "giest25": ("siso11", ("min_pulses", "max_rate"), SCHEMES["pqc"], "reserve"),
+}
+OURS = {"ours11": "siso11", "ours12": "hop12", "ours22": "hop22"}
+BOTH = ("min_pulses", "max_rate")
+
+
+def evaluate(pts, puf, n_unlock):
+    front = {}
+
+    def run(arr, fams, vl, auth, rule, demand=DEMAND, key=None):
+        cand = [x for x in pts if x["arr"] == arr and x["fam"] in fams]
+        scored = pmap(score, [(x, vl, auth, demand, CAP, 64, puf) for x in cand])
+        if key:  # every sustainable design, for the rate-unlock trade-off
+            front[key] = [
+                dict(rate=s["rate"], unlocks_year=s["unlocks_year"]) for s in scored if np.isfinite(s["unlocks_year"])
+            ]
+        s = choose(scored, rule)
+        if s is None:
+            return None, None, []
+        find = lambda s: next(x for x in cand if (x["fam"], x["j"], x["ell"]) == (s["fam"], s["j"], s["ell"]))
+        ok = sorted((s for s in scored if np.isfinite(s["unlocks_year"])), key=lambda s: s["unlocks_year"])
+        return score((find(s), vl, auth, demand, CAP, 32, puf)), find(s), [find(s) for s in ok]
+
+    def row(name, arr, fams, vl, auth, rule):
+        r, x, best = run(arr, fams, vl, auth, rule, key=name)
+        if r is None:
+            print(name, rule, "infeasible")
+            return dict(name=name, rule=rule, infeasible=True)
+        r |= dict(name=name, rule=rule, life=n_unlock / r["unlocks_year"], per_pulse=r["key"] / x["pulses"])
+        pools = [p for p in pmap(pool_needed, [(y, vl, auth, puf) for y in best]) if p]
+        r["pool"] = min(pools) if pools else None  # best design of the method for the 5-a-year target
+        print(
+            f"{name:18s} {rule:8s} J={r['j']} ell={r['ell']:6d} {r['fam']:10s} net={r['rate'] / 1e3:5.1f}kb/s "
+            f"unlocks/yr={r['unlocks_year']:.3g} pool5={r['pool']} life={r['life']:.3g}",
+            flush=True,
+        )
+        return r
+
+    rows = []
+    for name, (arr, fams, auth, own) in METHODS.items():
+        cands = [row(name, arr, fams, False, auth, own)]
+        if own != "reserve":  # give the method our rule too and keep its better result
+            cands.append(row(name, arr, fams, False, auth, "reserve"))
+        ok = [c for c in cands if "infeasible" not in c]
+        rows.append(min(ok, key=lambda c: c["unlocks_year"]) if ok else cands[0])
+    for name, arr in OURS.items():
+        rows.append(row(name, arr, BOTH, True, GATED, "reserve"))
+
+    ablation = []
+    for arr in ("siso11", "hop22"):
+        for tag, vl, auth, rule in (
+            ("full", True, GATED, "reserve"),
+            ("fixed", False, GATED, "reserve"),
+            ("ungated", True, PER_MESSAGE, "reserve"),
+            ("rate_rule", True, GATED, "rate"),
+            ("signatures", True, SCHEMES["pqc"], "reserve"),
+        ):
+            ablation.append(row(f"{arr}:{tag}", arr, BOTH, vl, auth, rule) | dict(arr=arr, tag=tag))
+
+    sweep = []
+    for scheme, auth, vl in [(s, a, False) for s, a in SCHEMES.items()] + [("keytide", GATED, True)]:
+        for demand in (2000, 4000, 8000, 12000, 16000):
+            r, _, _ = run("siso11", BOTH, vl, auth, "reserve", demand=demand)
+            sweep.append(dict(scheme=scheme, demand=demand, unlocks_year=r and r["unlocks_year"]))
+            print(scheme, demand, r and f"{r['unlocks_year']:.3g}", flush=True)
+    return dict(rows=rows, ablation=ablation, sweep=sweep, front=front)
+
+
+if __name__ == "__main__":
+    if sys.argv[1] == "designs":
+        jobs = [
+            (arr, fam, j, ell)
+            for arr in ARRAYS
+            for fam in BOTH
+            for j in J_RANGE
+            for ell in (ELLS if fam == "min_pulses" else ELLS[::2])
+        ]
+        pts = pmap(design, jobs)
+        save("e14_designs", pts)
+        print(len(pts), "designs")
+    else:
+        e8 = load("e8_benchmark")
+        out = evaluate(load("e14_designs"), e8["puf"], e8["n_unlock"])
+        save("e14_methods", out | dict(ladder=list(map(int, LADDER)), demand=DEMAND, cap=CAP))
