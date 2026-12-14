@@ -1,0 +1,59 @@
+wang18             rate     J=8 ell=  8192 max_rate   net= 27.0kb/s unlocks/yr=5.35e+04 pool5=25984 life=0.000243
+wang18             reserve  J=8 ell=  4096 max_rate   net= 18.1kb/s unlocks/yr=241 pool5=25984 life=0.054
+yuan20             rate     J=8 ell= 16384 max_rate   net= 75.0kb/s unlocks/yr=613 pool5=24960 life=0.0212
+yuan20             reserve  J=7 ell=  8192 max_rate   net= 49.7kb/s unlocks/yr=206 pool5=24960 life=0.0631
+kumar25            rate     J=7 ell= 16384 max_rate   net=105.7kb/s unlocks/yr=202 pool5=24960 life=0.0643
+kumar25            reserve  J=7 ell= 16384 max_rate   net=105.7kb/s unlocks/yr=202 pool5=24960 life=0.0643
+le26               drift    J=6 ell=  5792 min_pulses net= 10.3kb/s unlocks/yr=2.91e+07 pool5=42496 life=4.46e-07
+le26               reserve  J=8 ell=  4096 min_pulses net= 14.4kb/s unlocks/yr=1.07e+04 pool5=42496 life=0.00122
+lazzari26          reserve  J=8 ell=  4096 min_pulses net= 21.7kb/s unlocks/yr=88.3 pool5=22528 life=0.147
+giest25            reserve  J=7 ell=  2896 min_pulses net= 18.7kb/s unlocks/yr=12.9 pool5=18176 life=1.01
+ours11             reserve  J=8 ell=  4096 min_pulses net= 49.8kb/s unlocks/yr=13.4 pool5=18304 life=0.97
+ours12             reserve  J=7 ell= 16384 min_pulses net=106.7kb/s unlocks/yr=10.5 pool5=17920 life=1.24
+ours22             reserve  J=7 ell= 16384 min_pulses net=107.3kb/s unlocks/yr=10.5 pool5=17664 life=1.24
+siso11:full        reserve  J=8 ell=  4096 min_pulses net= 49.8kb/s unlocks/yr=13.4 pool5=18304 life=0.97
+siso11:fixed       reserve  J=7 ell=  2896 min_pulses net= 17.0kb/s unlocks/yr=13.2 pool5=18560 life=0.981
+siso11:ungated     reserve  J=8 ell=  8192 min_pulses net= 48.8kb/s unlocks/yr=179 pool5=24960 life=0.0727
+siso11:rate_rule   rate     J=8 ell=  8192 min_pulses net= 52.0kb/s unlocks/yr=13.9 pool5=18304 life=0.933
+siso11:signatures  reserve  J=8 ell=  2896 min_pulses net= 49.3kb/s unlocks/yr=13.2 pool5=18048 life=0.986
+hop22:full         reserve  J=7 ell= 16384 min_pulses net=107.3kb/s unlocks/yr=10.5 pool5=17664 life=1.24
+hop22:fixed        reserve  J=7 ell= 11585 min_pulses net= 74.8kb/s unlocks/yr=12.2 pool5=17664 life=1.06
+hop22:ungated      reserve  J=8 ell= 16384 min_pulses net=113.7kb/s unlocks/yr=165 pool5=24960 life=0.0789
+hop22:rate_rule    rate     J=8 ell= 16384 min_pulses net=116.9kb/s unlocks/yr=13.1 pool5=17664 life=0.993
+hop22:signatures   reserve  J=7 ell= 16384 min_pulses net=109.1kb/s unlocks/yr=10.3 pool5=17408 life=1.27
+le26 2000 305
+le26 4000 1.12e+03
+le26 8000 1.07e+04
+le26 12000 2.94e+05
+le26 16000 5.84e+06
+per_message 2000 0.00797
+per_message 4000 2.34
+per_message 8000 213
+per_message 12000 2.92e+03
+per_message 16000 7.22e+04
+two_keys 2000 0.0909
+two_keys 4000 6.34
+two_keys 8000 435
+two_keys 12000 3.52e+03
+two_keys 16000 4.32e+04
+response 2000 0.000125
+response 4000 0.213
+response 8000 88.3
+response 12000 1.42e+03
+response 16000 1.23e+04
+gated 2000 3.35e-12
+gated 4000 0.000436
+gated 8000 13.2
+gated 12000 696
+gated 16000 6.01e+03
+pqc 2000 1.83e-12
+pqc 4000 0.000426
+pqc 8000 12.9
+pqc 12000 560
+pqc 16000 5.29e+03
+keytide 2000 3.09e-12
+keytide 4000 0.000379
+keytide 8000 13.4
+keytide 12000 523
+keytide 16000 3.69e+03
+uv run -q python e14_methods.py eval  852.73s user 12.53s system 654% cpu 2:12.22 total

@@ -1,0 +1,2 @@
+408 designs
+uv run -q python e14_methods.py designs  800.09s user 2.33s system 595% cpu 2:14.68 total
