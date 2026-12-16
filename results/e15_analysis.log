@@ -1,0 +1,60 @@
+1x1 l=  1024 fixed=   1021 G= 8.86 bound=   7177 VL=   8308
+1x1 l=  1448 fixed=   1439 G= 6.29 bound=   7177 VL=   8308
+1x1 l=  2048 fixed=   2020 G= 4.47 bound=   7172 VL=   8308
+1x1 l=  2896 fixed=   2801 G= 3.21 bound=   7148 VL=   8308
+1x1 l=  4096 fixed=   3760 G= 2.35 bound=   7045 VL=   8308
+1x1 l=  5792 fixed=   4646 G= 1.79 bound=   6663 VL=   8308
+1x1 l=  8192 fixed=   4762 G= 1.45 bound=   5568 VL=   8308
+1x1 l= 11585 fixed=   3440 G= 1.26 bound=   3507 VL=   8308
+1x1 l= 16384 fixed=   1394 G= 1.15 bound=   1309 VL=   8308
+{'design': '1x1', 'median_cost': 651.2996141284266, 'no_key': 0.0033033333333333335}
+2x2 l=  1024 fixed=   1024 G=16.37 bound=  13666 VL=  15429
+2x2 l=  1448 fixed=   1448 G=11.58 bound=  13666 VL=  15429
+2x2 l=  2048 fixed=   2048 G= 8.19 bound=  13666 VL=  15429
+2x2 l=  2896 fixed=   2896 G= 5.79 bound=  13666 VL=  15429
+2x2 l=  4096 fixed=   4095 G= 4.09 bound=  13665 VL=  15429
+2x2 l=  5792 fixed=   5787 G= 2.90 bound=  13663 VL=  15429
+2x2 l=  8192 fixed=   8122 G= 2.06 bound=  13628 VL=  15429
+2x2 l= 11585 fixed=  10749 G= 1.50 bound=  13171 VL=  15429
+2x2 l= 16384 fixed=  10182 G= 1.19 bound=   9958 VL=  15429
+{'design': '2x2', 'median_cost': 1356.8016022440243, 'no_key': 3.3333333333333333e-06}
+gated        C= 8192 exact=  2.9e+03 floor=      493 ratio= 5.90
+gated        C=10240 exact=      807 floor=      120 ratio= 6.73
+gated        C=12288 exact=      217 floor=     59.1 ratio= 3.68
+gated        C=14336 exact=     53.9 floor=     14.4 ratio= 3.75
+gated        C=16384 exact=     13.3 floor=     3.49 ratio= 3.79
+gated        C=18432 exact=     5.66 floor=     0.85 ratio= 6.67
+gated        C=20480 exact=     1.49 floor=    0.207 ratio= 7.21
+gated        C=22528 exact=    0.377 floor=    0.102 ratio= 3.70
+gated        C=24576 exact=   0.0942 floor=   0.0248 ratio= 3.80
+gated        C=26624 exact=   0.0345 floor=  0.00603 ratio= 5.73
+gated        C=28672 exact=   0.0099 floor=  0.00147 ratio= 6.75
+gated        C=30720 exact=  0.00267 floor= 0.000356 ratio= 7.49
+gated        C=32768 exact= 0.000663 floor= 0.000176 ratio= 3.77
+gated_vl     C= 8192 exact= 2.34e+03 floor=      493 ratio= 4.75
+gated_vl     C=10240 exact=      665 floor=      120 ratio= 5.55
+gated_vl     C=12288 exact=      180 floor=     59.1 ratio= 3.05
+gated_vl     C=14336 exact=       45 floor=     14.4 ratio= 3.13
+gated_vl     C=16384 exact=     11.2 floor=     3.49 ratio= 3.20
+gated_vl     C=18432 exact=     4.69 floor=     0.85 ratio= 5.53
+gated_vl     C=20480 exact=     1.23 floor=    0.207 ratio= 5.96
+gated_vl     C=22528 exact=    0.312 floor=    0.102 ratio= 3.06
+gated_vl     C=24576 exact=   0.0792 floor=   0.0248 ratio= 3.20
+gated_vl     C=26624 exact=   0.0287 floor=  0.00603 ratio= 4.76
+gated_vl     C=28672 exact=  0.00814 floor=  0.00147 ratio= 5.56
+gated_vl     C=30720 exact=   0.0022 floor= 0.000356 ratio= 6.18
+gated_vl     C=32768 exact= 0.000551 floor= 0.000176 ratio= 3.13
+per_message  C= 8192 exact= 2.15e+04 floor= 3.02e+03 ratio= 7.12
+per_message  C=10240 exact= 4.98e+03 floor= 1.49e+03 ratio= 3.34
+per_message  C=12288 exact= 2.01e+03 floor=      363 ratio= 5.53
+per_message  C=14336 exact=      768 floor=      179 ratio= 4.29
+per_message  C=16384 exact=      271 floor=     88.2 ratio= 3.07
+per_message  C=18432 exact=      117 floor=     21.5 ratio= 5.48
+per_message  C=20480 exact=     45.5 floor=     10.6 ratio= 4.30
+per_message  C=22528 exact=     16.1 floor=     5.22 ratio= 3.08
+per_message  C=24576 exact=     6.97 floor=     1.27 ratio= 5.49
+per_message  C=26624 exact=      2.7 floor=    0.626 ratio= 4.31
+per_message  C=28672 exact=    0.954 floor=    0.308 ratio= 3.09
+per_message  C=30720 exact=    0.413 floor=    0.075 ratio= 5.51
+per_message  C=32768 exact=     0.16 floor=    0.037 ratio= 4.32
+timeout 500 uv run -q python e15_analysis.py  4.97s user 0.27s system 122% cpu 4.271 total
