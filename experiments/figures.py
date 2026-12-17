@@ -282,3 +282,39 @@ def pool():
     a.legend(loc="lower left", bbox_to_anchor=(0.0, 0.2), fontsize=6)
     a.grid(True)
     finish(fig, "pool")
+
+
+def analysis():
+    """Theorem 4 and Proposition 3 against exact values (E15)."""
+    e = load("e15_analysis")
+    fig, ax = plt.subplots(1, 2, figsize=(3.5, 1.5), layout="constrained")
+    a = ax[0]
+    for d, c, m in (("1x1", "#000000", "o"), ("2x2", "#009E73", "v")):
+        r = [x for x in e["credit"] if x["design"] == d]
+        f = [x["ell"] / 1e3 for x in r]
+        a.plot(f, [x["fixed"] / 1e3 for x in r], m + "-", color=c, ms=2.8, lw=0.9, label=rf"fixed, {lab(d)}")
+        a.plot(f, [x["bound"] / 1e3 for x in r], "--", color=c, lw=0.9)
+        a.axhline(r[0]["vl"] / 1e3, color=c, lw=1.4, ls=":")
+    a.plot([], [], "k--", lw=0.9, label="Theorem 4")
+    a.plot([], [], "k:", lw=1.4, label="variable")
+    a.set(xscale="log", xlabel=r"Fixed length $\ell$ (kbit)", ylabel="Key per block (kbit)", ylim=(0, 17.5))
+    a.set_xticks([1, 2, 4, 8, 16], ["1", "2", "4", "8", "16"])
+    a.legend(loc="upper left", fontsize=5.3, labelspacing=0.12, borderpad=0.25, handlelength=1.5)
+    tag(a, "(a) Credit")
+    a = ax[1]
+    for k, c, m, lb in (
+        ("per_message", "#D55E00", "^", "per message"),
+        ("gated", "#000000", "o", "gated"),
+        ("gated_vl", "#009E73", "s", "gated, variable"),
+    ):
+        r = [x for x in e["floor"] if x["case"] == k]
+        cap = [x["cap"] / 1e3 for x in r]
+        a.semilogy(cap, [x["exact"] for x in r], m, color=c, ms=2.8, mfc="none", mew=0.7, label=lb)
+        if k != "gated_vl":  # same failure debit as fixed-length gating, hence the same floor
+            a.semilogy(cap, [x["floor"] for x in r], "-", color=c, lw=0.8)
+    a.plot([], [], "k-", lw=0.8, label="Prop. 3")
+    a.axhline(5, color="0.5", lw=0.6, ls="-.")
+    a.set(xlabel=r"Pool $C$ (kbit)", ylabel="PUF unlocks per year", ylim=(1e-4, 3e3))
+    a.legend(loc="lower left", fontsize=5.3, labelspacing=0.12, borderpad=0.25, handlelength=1.2)
+    tag(a, "(b) Blockage floor")
+    finish(fig, "analysis")
