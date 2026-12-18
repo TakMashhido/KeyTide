@@ -318,3 +318,149 @@ def analysis():
     a.legend(loc="lower left", fontsize=5.3, labelspacing=0.12, borderpad=0.25, handlelength=1.2)
     tag(a, "(b) Blockage floor")
     finish(fig, "analysis")
+
+
+def front(pts):
+    """Designs not beaten on both net rate and unlocks (upper-left envelope)."""
+    out, best = [], -1.0
+    for p in sorted(pts, key=lambda p: (p["unlocks_year"], -p["rate"])):
+        if p["rate"] > best:
+            out.append(p)
+            best = p["rate"]
+    return out
+
+
+METH = {  # row key: colour, marker, line, label
+    "wang18": ("#56B4E9", "s", "--", r"selection [WA], 1$\times$1"),
+    "le26": ("#D55E00", "^", "--", r"full burn [LE], 1$\times$1"),
+    "lazzari26": ("#CC79A7", "P", "--", r"one key/round [LA], 1$\times$1"),
+    "giest25": ("0.25", "x", ":", r"signatures [GI]$^\dagger$, 1$\times$1"),
+    "yuan20": ("#E69F00", "D", "--", r"Rx diversity [YU], 1$\times$2"),
+    "kumar25": ("#0072B2", "v", "--", r"CSI MIMO [KU], 2$\times$2"),
+    "ours11": ("#009E73", "o", "-", r"KeyTide 1$\times$1"),
+    "ours22": ("#00664B", "*", "-", r"KeyTide 2$\times$2"),
+}
+
+
+def compare():
+    """Published methods on the same link (E14) and published field trials (E12)."""
+    fig, ax = plt.subplots(1, 4, figsize=(7.16, 1.92), layout="constrained")
+    e14 = load("e14_methods")
+    a = ax[0]
+    shape = {"1x1": "o", "1x2": "D", "2x2": "^"}
+    pos = {  # label offsets in points
+        "wang18": (6, -1),
+        "le26": (-4, 5),
+        "lazzari26": (-8, 9),
+        "giest25": (7, -10),
+        "yuan20": (5, -3),
+        "kumar25": (5, -3),
+        "ours11": (4, 8),
+        "ours12": (5, -9),
+        "ours22": (5, 2),
+    }
+    names = {
+        "wang18": "[WA]",
+        "le26": "[LE]",
+        "lazzari26": "[LA]",
+        "giest25": r"[GI]$^\dagger$",
+        "yuan20": "[YU]",
+        "kumar25": "[KU] CSI",
+        "ours11": r"KeyTide 1$\times$1",
+        "ours12": r"1$\times$2",
+        "ours22": r"KeyTide 2$\times$2",
+    }
+    arr = {"yuan20": "1x2", "ours12": "1x2", "kumar25": "2x2", "ours22": "2x2"}
+    a.axvspan(4, 20, color="#009E73", alpha=0.08, lw=0)
+    for r in e14["rows"]:
+        k = r["name"]
+        ours = k.startswith("ours")
+        c = "#009E73" if ours else ("0.45" if k == "giest25" else "#D55E00")
+        a.plot(
+            r["unlocks_year"],
+            r["rate"] / 1e3,
+            shape[arr.get(k, "1x1")],
+            color=c,
+            ms=5.2 if ours else 4.2,
+            mec="k" if ours else ("0.45" if k == "giest25" else "w"),
+            mew=0.4,
+            mfc=c if k != "giest25" else "w",
+        )
+        a.annotate(
+            cite(names[k]),
+            (r["unlocks_year"], r["rate"] / 1e3),
+            xytext=pos[k],
+            textcoords="offset points",
+            fontsize=5.6,
+            color="#00664B" if ours else "0.2",
+            va="center",
+            ha="left",
+        )
+    for m, lb in shape.items():
+        a.plot([], [], lb, color="0.5", ms=3.6, label=m.replace("x", r"$\times$"))
+    a.set(xscale="log", xlim=(4, 5e4), ylim=(0, 125), xlabel="PUF unlocks per year", ylabel="Net key rate (kb/s)")
+    a.legend(loc="center right", fontsize=5.4, handletextpad=0.2, borderpad=0.25, labelspacing=0.15)
+    a.annotate("", (6, 118), (40, 118), arrowprops=dict(arrowstyle="->", color="#00664B", lw=0.8))
+    a.text(42, 118, "better", fontsize=5.6, color="#00664B", va="center")
+    tag(a, "(a) Published methods")
+
+    sty = {
+        "le26": ("#D55E00", "^--", "full burn [LE]"),
+        "two_keys": ("#E69F00", "D--", "two keys/round [LA]"),
+        "per_message": ("#56B4E9", "s--", "pad per message"),
+        "response": ("#CC79A7", "P--", "one key/round [LA]"),
+        "gated": ("#7FCDB4", "o-", "gated, fixed length"),
+        "pqc": ("0.25", "x:", r"signatures [GI]$^\dagger$"),
+        "keytide": ("#009E73", "o-", "KeyTide"),
+    }
+    a = ax[1]
+    for k, (c, m, lb) in sty.items():
+        r = [x for x in e14["sweep"] if x["scheme"] == k and x["unlocks_year"]]
+        lw = 1.7 if k == "keytide" else 1.0
+        a.semilogy([x["demand"] / 1e3 for x in r], [x["unlocks_year"] for x in r], m, color=c, ms=3.2, lw=lw, label=cite(lb))
+    a.axhline(5, color="0.5", lw=0.7, ls="-.")
+    a.set(
+        ylim=(1e-4, 1e19),
+        yticks=[1e-3, 1e1, 1e5, 1e9],
+        xlabel=r"Demand $D$ (kb/s)",
+        ylabel="PUF unlocks per year",
+        xticks=[2, 4, 8, 12, 16],
+    )
+    a.legend(loc="upper left", fontsize=5.0, labelspacing=0.12, borderpad=0.25, handlelength=1.4)
+    tag(a, r"(b) Authentication, 1$\times$1")
+
+    e = load("e12_trials")
+    rx = SC.optics * SC.detector
+    ours = []
+    for r in e14["rows"]:
+        if r["name"] in ("ours11", "ours22"):
+            nr = 1 if r["name"] == "ours11" else 2
+            ours.append(dict(loss=-10 * np.log10(SC.link(nr).eta / rx), y=r["per_pulse"], block=r["tb"]))
+    lab_t = {"grande26": ("[GR] 18.9 km", "#0072B2", "s"), "cocchi25": ("[CO] 50, 500 m", "#CC79A7", "D")}
+    lab_t["teixeira26"] = ("[TE] fibre", "0.45", "^")
+    a = ax[2]
+    for n, ls, lb in ((1.164e10, "-", r"bound, $1.2\times10^{10}$"), (1.4e8, "--", r"bound, $1.4\times10^{8}$")):
+        r = [x for x in e["bound"] if x["pulses"] == n and x["per_pulse"] > 0]
+        a.semilogy([x["loss"] for x in r], [x["per_pulse"] for x in r], ls, color="k", lw=0.9, label=lb)
+    for b, f in ((a, lambda x: x["skr"] / x["clock"]), (ax[3], lambda x: x["block"])):
+        for k, (lb, c, m) in lab_t.items():
+            r = [x for x in e["trials"] if x["key"] == k and f(x) is not None]
+            b.semilogy([x["loss"] for x in r], [f(x) for x in r], m, color=c, ms=3.8, label=cite(lb) if r else None)
+        g = (lambda x: x["y"]) if b is a else (lambda x: x["block"])
+        b.semilogy(
+            [x["loss"] for x in e["ours"]], [f(x) for x in e["ours"]], "*", color="#7FCDB4", ms=6, label="fixed length"
+        )
+        b.semilogy([x["loss"] for x in ours], [g(x) for x in ours], "*", color="#009E73", ms=8, label="KeyTide (sim.)")
+        b.set(xlabel="Loss before receiver (dB)", xlim=(0, 30))
+    a.set(ylim=(1e-8, 1e-1), ylabel="Key bits per pulse")
+    a.legend(loc="lower left", fontsize=5.0, labelspacing=0.15, borderpad=0.25)
+    tag(a, "(c) Key yield")
+    a = ax[3]
+    a.set(ylabel=r"Block time $T_{\rm b}$ (s)", ylim=(0.03, 400))
+    sec = a.secondary_yaxis("right", functions=(lambda t: 8 * t, lambda w: w / 8))
+    sec.set_ylabel(r"$DT_{\rm b}$ at 8 kb/s (kbit)")
+    a.axhspan(0.03, 16.384 / 8, color="#009E73", alpha=0.10, lw=0)
+    a.text(0.7, 1.05, "fits 16 kbit", fontsize=5.6, color="#00664B")
+    a.legend(loc="upper left", fontsize=5.0, labelspacing=0.15, borderpad=0.25, handletextpad=0.2)
+    tag(a, "(d) Block time")
+    finish(fig, "compare")
