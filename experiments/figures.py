@@ -464,3 +464,74 @@ def compare():
     a.legend(loc="upper left", fontsize=5.0, labelspacing=0.15, borderpad=0.25, handletextpad=0.2)
     tag(a, "(d) Block time")
     finish(fig, "compare")
+
+
+def table():
+    """LaTeX body of the benchmark table."""
+
+    def sci(x):
+        m, e = f"{x:.1e}".split("e")
+        return rf"${m}\times10^{{{int(e)}}}$"
+
+    def num(x, d=1):
+        return sci(x) if x >= 1e4 or x < 1e-2 else (f"{x:.0f}" if x >= 100 else f"{x:.{d}f}")
+
+    def heat(u):
+        """Cell colour by the decade of the unlock rate: green (few) to orange (many)."""
+        k = int(np.clip(np.ceil(np.log10(u / 15) * 1.2) + 1, 1, 6))
+        return rf"\cellcolor{{heat{k}}}"
+
+    e14 = load("e14_methods")
+    rows = {r["name"]: r for r in e14["rows"]}
+    meth = [
+        (r"1$\times$1", "wang18", r"Real-time selection \cite{wang18}", "no"),
+        (None, "le26", r"Full-burn pool \cite{le26}", "no"),
+        (None, "lazzari26", r"One key per round \cite{lazzari26}", "no"),
+        (None, "giest25", r"Signatures \cite{giest25}$^\dagger$", "no"),
+        (None, "ours11", r"\textbf{KeyTide (this work)}", "no"),
+        (r"1$\times$2", "yuan20", r"Receiver diversity \cite{yuan20}", "no"),
+        (None, "ours12", r"\textbf{KeyTide (this work)}", "no"),
+        (r"2$\times$2", "kumar25", r"CSI-based MIMO \cite{kumar25}", "yes"),
+        (None, "ours22", r"\textbf{KeyTide (this work)}", "no"),
+    ]
+    out, k = [], 0
+    for arr, key, label, csi in meth:
+        r = rows[key]
+        if arr and out:
+            out.append(r"\midrule")
+        ours = key.startswith("ours")
+        color = r"\rowcolor{ourbg}" if ours else (r"\rowcolor{rowbg}" if k % 2 == 0 else "")
+        k = 0 if ours else k + 1
+        mark = "$^{*}$" if r["rule"] == "reserve" and not ours and key not in ("lazzari26", "giest25") else ""
+        tags = "{}/{}".format(*r["auth"])
+        b = (lambda t: rf"\textbf{{{t}}}") if ours else (lambda t: t)
+        cells = [color + (arr or ""), label + mark, "variable" if r["vl"] else "fixed", tags, csi]
+        cells += [f"{r['tb'] * 1e3:.0f}", b(f"{r['rate'] / 1e3:.1f}"), heat(r["unlocks_year"]) + b(num(r["unlocks_year"]))]
+        cells += [b(f"{r['pool'] / 1e3:.1f}") if r["pool"] else "--", b(num(r["life"], 2))]
+        out.append(" & ".join(cells) + r"\\")
+    (RES / "methods_table.tex").write_text("\n".join(out) + "\n")
+
+    abl = {(r["arr"], r["tag"]): r for r in e14["ablation"]}
+    names = [
+        ("full", r"\textbf{KeyTide}"),
+        ("fixed", r"fixed output length"),
+        ("ungated", r"tags on every message"),
+        ("rate_rule", r"throughput rule"),
+        ("signatures", r"signatures for tags$^\dagger$"),
+    ]
+    out = []
+    for i, (t, lb) in enumerate(names):
+        cells = [(r"\rowcolor{ourbg}" if t == "full" else (r"\rowcolor{rowbg}" if i % 2 == 0 else "")) + lb]
+        for arr in ("siso11", "hop22"):
+            r = abl[(arr, t)]
+            cells += [f"{r['rate'] / 1e3:.1f}", heat(r["unlocks_year"]) + num(r["unlocks_year"]), f"{r['pool'] / 1e3:.1f}"]
+        out.append(" & ".join(cells) + r"\\")
+    (RES / "ablation_table.tex").write_text("\n".join(out) + "\n")
+
+
+if __name__ == "__main__":
+    import sys
+
+    for f in (outage, exchange, provision, system, sensitivity, pool, analysis, compare, table):
+        if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]:
+            f()
