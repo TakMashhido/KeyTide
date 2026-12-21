@@ -17,4 +17,10 @@ run e9_bittrue e9_bittrue.py
 for s in jam load demand; do run "e7_$s" e7_ns3.py "$s"; done
 run e7_check e7_check.py
 for a in cn2 km; do run "e10_$a" e10_sensitivity.py "$a"; done
+for a in sweep pool; do run "e11_$a" e11_schemes.py "$a"; done
+run e12_trials e12_trials.py
+run e13_trace e13_trace.py
+run e14_designs e14_methods.py designs
+run e14_methods e14_methods.py eval
+run e15_analysis e15_analysis.py
 uv run python figures.py
