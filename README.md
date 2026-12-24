@@ -57,3 +57,31 @@ On a 3-km, 850-nm link serving 8 kb/s with a 16-kbit key pool, and beam blockage
 - **Honest floor.** Fixed-length signatures need 4% fewer unlocks on one aperture, but at 38% of KeyTide's rate and with computational security. Beam blockage sets this floor for every scheme that spends nothing on failed blocks.
 
 All numbers come from `results/e14_methods.json` and can be regenerated with one command (see [below](#reproduce-every-result)).
+
+## How it works
+
+KeyTide is built on four results, each checked numerically in the repository.
+
+**1. A finite-key block fails like an outage, with diversity.** A decoy-state block depends on the channel only through its block-averaged gain $\bar G$, and it fails when $\bar G$ falls below a threshold $g_{\rm th}$. Sending successive pulses from different apertures (*aperture hopping*) gives, for Gamma–Gamma fading with $b=\min(\alpha,\beta)$ and $M=N_{\rm T}N_{\rm R}J$ branches,
+
+$$P_{\rm out}\le\frac{[a\,\Gamma(b)]^{M}}{\Gamma(bM+1)}\,(M g_{\rm th})^{bM},$$
+
+a diversity order of $bN_{\rm T}N_{\rm R}J$, without channel state information.
+
+**2. The key pool is a random walk, and its starvation time obeys a reserve law.** With usable reserve $r$ in units of the failure debit and Lundberg root $\theta$,
+
+$$\Pr(T\le K)\le K e^{-\theta r},\qquad \ln\mathbb E T\ \gtrsim\ N_{\rm T}N_{\rm R}\,\frac{T_{\rm res}}{\tau_c}\,I(g_{\rm th}),$$
+
+so stored key and apertures can be traded for each other. Beam blockage caps the exponent at $T_{\rm res}/\tau_{\rm B}$ for any array.
+
+**3. Variable-length output harvests the spread that fading creates.** If the counts choose the key length from a geometric ladder with ratio $\rho$, the expected credit of a block satisfies, for every fixed length $\ell$,
+
+$$\mathbb E\,\ell_{k^\star}\ \ge\ \frac{G(\ell)-\ell_0/\ell}{\rho}\ \ell\,\Pr(L\ge\ell),$$
+
+where the *spread gain* $G(\ell)$ is the certified length of a passing block relative to $\ell$. It is secure by a union bound over the ladder, and it never shortens the time to starvation.
+
+**4. Blockage sets a floor, and count gating lowers it.** For any turbulence and any pool level, with $q=e^{-T_{\rm b}/\tau_{\rm B}}$ and failure debit $d=DT_{\rm b}+a_{\rm f}$,
+
+$$R_{\rm u}\ \ge\ \frac{\pi_{\rm c}\,c_{\rm b}\,q^{\lfloor C/d\rfloor}}{1-q^{m_{\rm u}}}.$$
+
+Tagging failed blocks raises $d$, so it multiplies the necessary reserve by $1+a_{\rm f}/(DT_{\rm b})$. **Count gating** sends authentication tags only after the public counts pass, so failed blocks cost no key and the security parameter is unchanged.
