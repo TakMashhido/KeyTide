@@ -85,3 +85,51 @@ where the *spread gain* $G(\ell)$ is the certified length of a passing block rel
 $$R_{\rm u}\ \ge\ \frac{\pi_{\rm c}\,c_{\rm b}\,q^{\lfloor C/d\rfloor}}{1-q^{m_{\rm u}}}.$$
 
 Tagging failed blocks raises $d$, so it multiplies the necessary reserve by $1+a_{\rm f}/(DT_{\rm b})$. **Count gating** sends authentication tags only after the public counts pass, so failed blocks cost no key and the security parameter is unchanged.
+
+## Framework layers
+
+| Layer | Module | What it does | Checked against |
+|---|---|---|---|
+| Channel | [`keytide.fading`](src/keytide/fading.py) | Gamma–Gamma fading, exact and bounded block outage | Monte Carlo, wave optics |
+| Wave optics | [`keytide.waveoptics`](src/keytide/waveoptics.py) | split-step propagation through Kolmogorov phase screens | scintillation theory |
+| Finite key | [`keytide.finitekey`](src/keytide/finitekey.py) | decoy-state BB84 bound of Lim *et al.*, source optimisation | photon-number-labelled ground truth |
+| Link | [`keytide.system`](src/keytide/system.py), [`keytide.photon`](src/keytide/photon.py) | aperture schemes, count-level simulation, variable-length ladder | outage theory |
+| Key pool | [`keytide.reserve`](src/keytide/reserve.py) | reserve law, exact Markov chains, PUF unlock rates | ledger simulation, ns-3 |
+| Post-processing | [`keytide.postproc`](src/keytide/postproc.py) | Cascade, Toeplitz hashing, polynomial MAC over GF(2¹²⁸), BCH code-offset | bit-true blocks, forged tags |
+| PUF root | [`keytide.puf`](src/keytide/puf.py) | SRAM PUF debiasing, entropy, fuzzy extractor | later power-ups of 84 boards |
+| Network | [`ns3/keytide-sim.cc`](ns3/keytide-sim.cc), [`keytide.ns3`](src/keytide/ns3.py) | six-message protocol over TCP on IEEE 802.11n | exact pool chain |
+
+## Installation
+
+### Requirements
+
+- **Python 3.11 or newer** and [**uv**](https://docs.astral.sh/uv/getting-started/installation/) (manages the virtual environment and the locked dependencies).
+- Optional, for the network experiments: a C++23 compiler such as GCC 13 and about 250 MB of disk space for **ns-3.48**. The setup script fetches CMake and Ninja itself.
+- Optional, for the PUF experiment: the CC-BY-4.0 data set [*SRAM-Based PUF Readouts*](https://doi.org/10.5281/zenodo.7529513) (Vinagrero *et al.*, *Scientific Data*, 2023).
+
+### Set up
+
+```bash
+git clone https://github.com/TakMashhido/KeyTide.git
+cd KeyTide
+uv sync                      # creates .venv with the exact versions in uv.lock
+uv run pytest                # 54 tests, about 10 s; the ns-3 test is skipped until ns-3 is built
+```
+
+### Optional: build ns-3
+
+```bash
+bash scripts/setup_ns3.sh    # downloads ns-3.48 into ~/.cache/keytide and compiles the KeyTide scenario
+```
+
+### Optional: PUF data
+
+Download `crps.csv` and `sensors.csv` from [Zenodo](https://doi.org/10.5281/zenodo.7529513) and place them in `~/.cache/keytide/data/`.
+
+### Settings
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `KEYTIDE_WORKERS` | `6` | worker processes for parallel experiments |
+| `KEYTIDE_CACHE` | `~/.cache/keytide` | cache for optimised sources, ns-3 and data |
+| `JOBS` | `6` | compile jobs for ns-3 |
