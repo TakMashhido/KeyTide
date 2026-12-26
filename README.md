@@ -133,3 +133,60 @@ Download `crps.csv` and `sensors.csv` from [Zenodo](https://doi.org/10.5281/zeno
 | `KEYTIDE_WORKERS` | `6` | worker processes for parallel experiments |
 | `KEYTIDE_CACHE` | `~/.cache/keytide` | cache for optimised sources, ns-3 and data |
 | `JOBS` | `6` | compile jobs for ns-3 |
+
+## Quick start
+
+```python
+from keytide.system import Design, Scenario
+
+sc = Scenario()  # 3-km, 850-nm reference link
+d = Design(sc, n_tx=2, n_rx=2, slots=7, ell=16384, scheme="hop")
+print(f"block {d.slots * sc.tau_c * 1e3:.0f} ms, fixed-length outage {d.outage_shot():.3g}")
+print("P(variable-length output >= 8, 16, 24 kbit):", d.ladder((8192, 16384, 24576)).round(3))
+```
+
+Output:
+
+```text
+block 141 ms, fixed-length outage 0.379
+P(variable-length output >= 8, 16, 24 kbit): [0.988 0.582 0.084]
+```
+
+A fixed 16-kbit block fails 38% of the time on this array, while the variable-length block still delivers at least 8 kbit in 98.8% of blocks.
+
+Run one experiment and redraw its figures:
+
+```bash
+cd experiments
+uv run python e14_methods.py designs   # fixed-length outage and variable-length ladder of every design
+uv run python e14_methods.py eval      # six published methods, ablation and demand sweep
+uv run python figures.py compare table # figures/compare.png and the LaTeX tables in results/
+```
+
+## Reproduce every result
+
+```bash
+bash scripts/run_all.sh
+```
+
+This runs every experiment in dependency order, writes JSON results and logs to `results/`, and draws every figure into `figures/`. Stored results are included, so `uv run python experiments/figures.py` redraws all figures without running any simulation.
+
+| Script | Result |
+|---|---|
+| `e0_sources.py` | optimised decoy intensities and probabilities (cached) |
+| `e1_photon.py` | finite-key bound against photon-level ground truth |
+| `e2_outage.py` | finite-key outage, transmit and receive schemes |
+| `e3_waveoptics.py` | wave-optics branches, spatial and temporal correlation |
+| `e4_exchange.py` | reserve law and blockage ceiling |
+| `e5_provision.py` | smallest pool and shortest block |
+| `e6_puf.py` | entropy, reliability and unlock budget of 84 SRAM boards |
+| `e7_ns3.py`, `e7_check.py` | ns-3 starvation, jamming and load against the exact chain |
+| `e8_benchmark.py` | complete designs under fixed-length output |
+| `e9_bittrue.py` | bit-true Cascade, privacy amplification and authentication |
+| `e10_sensitivity.py` | turbulence strength and distance sweeps |
+| `e11_schemes.py` | published authentication schemes on the same link |
+| `e12_trials.py` | published field trials against the finite-key bound |
+| `e13_trace.py` | one key-pool trace under both tag rules |
+| `e14_methods.py` | six published methods, variable-length output and ablation |
+| `e15_analysis.py` | checks of the variable-length credit bound and the blockage floor |
+| `figures.py` | every figure and the LaTeX result tables |
