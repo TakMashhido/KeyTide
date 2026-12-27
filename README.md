@@ -190,3 +190,33 @@ This runs every experiment in dependency order, writes JSON results and logs to 
 | `e14_methods.py` | six published methods, variable-length output and ablation |
 | `e15_analysis.py` | checks of the variable-length credit bound and the blockage floor |
 | `figures.py` | every figure and the LaTeX result tables |
+
+## Results gallery
+
+<table>
+<tr>
+<td width="50%"><img src="figures/outage.png" alt="Finite-key outage probability against block duration for several aperture arrays, transmit schemes and wave-optics validation"><br><b>Finite-key outage diversity.</b> Theory (lines) against photon-level Monte Carlo (markers), transmit schemes, and wave optics.</td>
+<td width="50%"><img src="figures/exchange.png" alt="Exact mean starvation time against the reserve-law exponent, and the starvation exponent under Markov beam blockage"><br><b>Reserve law and blockage ceiling.</b> The starvation time follows one exponent over 200 decades; blockage caps it for any array.</td>
+</tr>
+<tr>
+<td><img src="figures/analysis.png" alt="Variable-length key per block against fixed-length key and the spread-gain bound, and PUF unlocks against pool size with the blockage floor"><br><b>Variable length and the blockage floor.</b> The spread-gain bound and the closed-form floor against exact values.</td>
+<td><img src="figures/system.png" alt="Measured SRAM PUF error rate and min-entropy, and ns-3 starvation rate against the exact pool chain"><br><b>Measured PUFs and ns-3.</b> Debiased SRAM cells, and ns-3 starvation against the exact chain.</td>
+</tr>
+<tr>
+<td><img src="figures/pool.png" alt="Simulated key-pool level over time under count-gated and per-message authentication with a beam blockage"><br><b>One pool trace.</b> The same blocks billed with count gating and with per-message tags.</td>
+<td><img src="figures/provision.png" alt="Smallest key pool and shortest block length for at most five PUF unlocks a year against application demand"><br><b>Provisioning.</b> Smallest pool and shortest block for at most five unlocks a year.</td>
+</tr>
+</table>
+
+## Repository layout
+
+```text
+KeyTide/
+├── src/keytide/        library: fading, wave optics, finite key, link, pool, post-processing, PUF, ns-3 bridge
+├── experiments/        e0 … e15 experiment scripts and figures.py
+├── ns3/                ns-3 scenario: six-message protocol over TCP on 802.11n
+├── scripts/            run_all.sh (every result) and setup_ns3.sh (build ns-3)
+├── results/            stored JSON results, logs and LaTeX tables
+├── figures/            every figure as PDF and PNG
+└── tests/              54 unit and integration tests
+```
