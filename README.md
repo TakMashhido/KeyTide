@@ -220,3 +220,32 @@ KeyTide/
 ├── figures/            every figure as PDF and PNG
 └── tests/              54 unit and integration tests
 ```
+
+## Limitations
+
+- All optical results are simulated. Wave optics checks the Gamma–Gamma law only to about 10⁻², and detector dead time, afterpulsing and pointing error are not modelled.
+- PUF entropy is estimated against the best template attack we found, for one chip family. It is not a proof.
+- The published methods run on this simulator, not on their own hardware.
+- KeyTide is a research model. Do not use it to protect real data.
+
+## Citation
+
+If you use KeyTide, please cite the paper and the software. GitHub also reads [`CITATION.cff`](CITATION.cff).
+
+```bibtex
+@article{mondal_keytide,
+  author  = {Mondal, Koustav Kumar and Das, Debasis and Fan, Chun-I and Karati, Arijit},
+  title   = {Key Reserves Are Diversity: Finite-Key Outage and Starvation in {PUF}-Anchored {MIMO} Free-Space {QKD}},
+  journal = {IEEE Transactions on Communications},
+  note    = {Under review},
+  year    = {2026}
+}
+```
+
+## Contact
+
+Questions and bug reports: open an issue, or write to research@koustavmondal.com.
+
+## License
+
+[MIT](LICENSE). The SRAM PUF data set is © its authors and licensed CC-BY-4.0.
