@@ -12,7 +12,7 @@
 
 **How long does a turbulent free-space QKD link run before its stored authentication key runs out, and how do you make that time years instead of hours?**
 
-[Key results](#key-results) · [How it works](#how-it-works) · [Installation](#installation) · [Reproduce the paper](#reproduce-every-result) · [Gallery](#results-gallery) · [Citation](#citation)
+[Key results](#key-results) · [How it works](#how-it-works) · [Installation](#installation) · [Reproduce the paper](#reproduce-every-result) · [Gallery](#results-gallery)
 
 <img src="figures/compare.png" alt="KeyTide compared with six published QKD methods: net key rate against PUF unlocks, authentication cost against demand, key yield per pulse and block time against field trials" width="100%">
 
@@ -227,20 +227,6 @@ KeyTide/
 - PUF entropy is estimated against the best template attack we found, for one chip family. It is not a proof.
 - The published methods run on this simulator, not on their own hardware.
 - KeyTide is a research model. Do not use it to protect real data.
-
-## Citation
-
-If you use KeyTide, please cite the paper and the software. GitHub also reads [`CITATION.cff`](CITATION.cff).
-
-```bibtex
-@article{mondal_keytide,
-  author  = {Mondal, Koustav Kumar and Das, Debasis and Fan, Chun-I and Karati, Arijit},
-  title   = {Key Reserves Are Diversity: Finite-Key Outage and Starvation in {PUF}-Anchored {MIMO} Free-Space {QKD}},
-  journal = {IEEE Transactions on Communications},
-  note    = {Under review},
-  year    = {2026}
-}
-```
 
 ## Contact
 
