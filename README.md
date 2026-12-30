@@ -230,7 +230,7 @@ KeyTide/
 
 ## Contact
 
-Questions and bug reports: open an issue, or write to research@koustavmondal.com.
+Questions and bug reports: open an issue, or write to koustav@koustavmondal.com.
 
 ## License
 
